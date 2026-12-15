@@ -1,0 +1,1535 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>Paradas en Ruta - Android</title>
+
+  <link rel="manifest" href="./manifest.json">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+
+  <style>
+    :root {
+      --bg-card: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --danger: #e11d48;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --border: #e2e8f0;
+      --shadow-lg: 0 10px 25px -5px rgba(15, 23, 42, 0.25);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.15);
+      --safe-top: env(safe-area-inset-top, 12px);
+      --safe-bottom: env(safe-area-inset-bottom, 16px);
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    input, textarea, select { user-select: text; }
+
+    html, body {
+      width: 100vw;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: var(--font-sans);
+      color: var(--text-main);
+      background: #e2e8f0;
+    }
+
+    #map {
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    /* Barra superior flotante Android */
+    .header-dock {
+      position: fixed;
+      top: calc(var(--safe-top) + 8px);
+      left: 12px;
+      right: 12px;
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .header-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      pointer-events: auto;
+    }
+
+    .pill-select {
+      flex: 1;
+      min-width: 0;
+      height: 44px;
+      padding: 0 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      box-shadow: var(--shadow-md);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-main);
+      outline: none;
+    }
+
+    .circle-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-main);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .circle-btn:active { transform: scale(0.93); background: var(--bg-subtle); }
+
+    /* Píldoras de estado */
+    .status-strip {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      pointer-events: auto;
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(6px);
+      padding: 5px 10px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-main);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+      border: 1px solid var(--border);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--warning);
+    }
+    .dot.ok { background: var(--success); }
+    .dot.err { background: var(--danger); }
+
+    /* Barra de acción inferior (Pulgar) */
+    .bottom-dock {
+      position: fixed;
+      bottom: calc(var(--safe-bottom) + 12px);
+      left: 16px;
+      right: 16px;
+      z-index: 1000;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .bottom-dock > * { pointer-events: auto; }
+
+    .fab-secondary {
+      height: 54px;
+      padding: 0 16px;
+      border-radius: 27px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      color: var(--text-main);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .fab-gps {
+      width: 54px;
+      padding: 0;
+      color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .fab-secondary:active { transform: scale(0.94); }
+
+    .fab-add {
+      flex: 1;
+      height: 54px;
+      border-radius: 27px;
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.4);
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .fab-add:active { background: var(--primary-dark); transform: scale(0.96); }
+
+    /* Bottom Sheet Modal Android */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      z-index: 2000;
+      display: none;
+      align-items: flex-end;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .sheet-backdrop.open { display: flex; opacity: 1; }
+
+    .bottom-sheet {
+      width: 100%;
+      background: var(--bg-card);
+      border-radius: 24px 24px 0 0;
+      padding: 12px 20px calc(var(--safe-bottom) + 20px);
+      box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.22);
+      transform: translateY(100%);
+      transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+      max-height: 90dvh;
+      overflow-y: auto;
+    }
+
+    .sheet-backdrop.open .bottom-sheet { transform: translateY(0); }
+
+    .sheet-handle {
+      width: 40px;
+      height: 4px;
+      background: #cbd5e1;
+      border-radius: 2px;
+      margin: 0 auto 14px;
+    }
+
+    .sheet-title {
+      font-size: 18px;
+      font-weight: 800;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .section-divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 16px 0;
+    }
+
+    .section-heading {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .field { margin-bottom: 12px; }
+    .field label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .input, .select {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      font-size: 14px;
+      font-family: inherit;
+      background: var(--bg-subtle);
+      color: var(--text-main);
+    }
+
+    .input:focus, .select:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: #ffffff;
+    }
+
+    .input-mono {
+      font-family: monospace;
+      font-size: 13px;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .btn-group.vertical { flex-direction: column; }
+
+    .btn {
+      flex: 1;
+      min-height: 46px;
+      border-radius: 12px;
+      border: none;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-primary { background: var(--primary); color: #ffffff; }
+    .btn-secondary { background: var(--bg-subtle); color: var(--text-main); border: 1px solid var(--border); }
+    .btn-danger { background: var(--danger); color: #ffffff; }
+
+    /* Listado de Paradas */
+    .poi-list-container {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .poi-list-item {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .poi-list-item:active { background: #e2e8f0; }
+
+    .poi-list-info { flex: 1; min-width: 0; }
+    .poi-list-name {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .poi-list-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .poi-list-gps {
+      font-family: monospace;
+      font-size: 11px;
+      color: #475569;
+      margin-top: 3px;
+    }
+
+    .poi-list-del {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: none;
+      background: #ffe4e6;
+      color: var(--danger);
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Popup de marcador */
+    .poi-card { min-width: 230px; font-family: var(--font-sans); }
+    .poi-card-title { font-size: 16px; font-weight: 800; margin-bottom: 6px; color: #0f172a; }
+    
+    .poi-specs {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 4px 8px;
+      font-size: 12px;
+      background: #f8fafc;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+      margin-bottom: 10px;
+    }
+    .spec-label { font-weight: 700; color: #64748b; }
+    .spec-val { font-weight: 600; color: #0f172a; }
+    .spec-mono { font-family: monospace; font-size: 11px; }
+
+    .poi-card-btns {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .nav-link {
+      display: block;
+      text-align: center;
+      padding: 9px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+    }
+    .nav-gmaps { background: var(--primary); color: #ffffff !important; }
+    .nav-waze { background: #0284c7; color: #ffffff !important; }
+    .nav-del { background: #ffe4e6; color: var(--danger); }
+
+    /* Toast */
+    .toast-box {
+      position: fixed;
+      bottom: calc(var(--safe-bottom) + 78px);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 3000;
+      width: 88%;
+      max-width: 360px;
+      pointer-events: none;
+    }
+    .toast-msg {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+      box-shadow: var(--shadow-lg);
+      animation: toastAnim 2.8s ease forwards;
+    }
+    @keyframes toastAnim {
+      0% { opacity: 0; transform: translateY(8px); }
+      12% { opacity: 1; transform: translateY(0); }
+      85% { opacity: 1; transform: translateY(0); }
+      100% { opacity: 0; transform: translateY(-6px); }
+    }
+
+    .user-dot {
+      width: 18px;
+      height: 18px;
+      background: #2563eb;
+      border: 3px solid #ffffff;
+      border-radius: 50%;
+      box-shadow: 0 0 0 5px rgba(37, 99, 235, 0.3);
+    }
+
+    /* Experiencia móvil tipo aplicación */
+    :root {
+      --app-surface: rgba(255,255,255,.94);
+      --app-shadow: 0 8px 28px rgba(15,23,42,.16);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    html, body { overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
+    body { background: #e8edf4; }
+    #map {
+      position: fixed; inset: 0; height: 100%; height: 100dvh;
+      background: #e8edf4; touch-action: pan-x pan-y;
+    }
+    .header-dock {
+      top: calc(var(--safe-top) + 10px); left: 10px; right: 10px;
+      gap: 9px; max-width: 760px; margin-inline: auto;
+    }
+    .header-row { gap: 8px; align-items: stretch; }
+    .pill-select {
+      height: 46px; padding-inline: 13px 30px; border: 0;
+      border-radius: 15px; background-color: var(--app-surface);
+      box-shadow: var(--app-shadow); backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px); font-size: 13px;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 11px center;
+    }
+    .circle-btn {
+      width: 46px; height: 46px; border: 0; border-radius: 15px;
+      background: var(--app-surface); box-shadow: var(--app-shadow);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    }
+    .status-strip { gap: 7px; overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; }
+    .status-strip::-webkit-scrollbar { display: none; }
+    .status-chip {
+      min-height: 30px; padding: 5px 10px; border: 0;
+      background: var(--app-surface); box-shadow: 0 3px 12px rgba(15,23,42,.10);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      white-space: nowrap;
+    }
+    .bottom-dock {
+      left: 12px; right: 12px; bottom: calc(var(--safe-bottom) + 12px);
+      gap: 9px; max-width: 760px; margin-inline: auto; align-items: center;
+    }
+    .fab-secondary, .fab-add {
+      height: 56px; border-radius: 18px; box-shadow: 0 8px 24px rgba(15,23,42,.20);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+    }
+    .fab-secondary {
+      min-width: 56px; padding-inline: 15px; background: var(--app-surface);
+      border: 0; font-size: 13px;
+    }
+    .fab-gps { width: 56px; padding: 0; }
+    .fab-add {
+      min-width: 0; flex: 1; border-radius: 18px; background: #1769e0;
+      box-shadow: 0 8px 22px rgba(23,105,224,.35); font-size: 15px;
+    }
+    button, select, input { touch-action: manipulation; }
+    button:focus-visible, select:focus-visible, input:focus-visible {
+      outline: 3px solid rgba(37,99,235,.35); outline-offset: 2px;
+    }
+    .sheet-backdrop {
+      padding-top: var(--safe-top); align-items: flex-end;
+      overscroll-behavior: contain; backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+    }
+    .bottom-sheet {
+      width: 100%; max-width: 760px; margin-inline: auto;
+      padding: 10px 20px calc(var(--safe-bottom) + 20px);
+      border-radius: 26px 26px 0 0; max-height: min(88dvh, 820px);
+      overflow-y: auto; overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      box-shadow: 0 -12px 40px rgba(15,23,42,.20);
+    }
+    .sheet-handle { width: 38px; height: 5px; margin-bottom: 18px; border-radius: 99px; }
+    .sheet-title { font-size: 20px; letter-spacing: -.025em; margin-bottom: 17px; }
+    .section-heading { font-size: 11px; color: #64748b; letter-spacing: .08em; }
+    .field { margin-bottom: 15px; }
+    .field label { font-size: 11px; margin-bottom: 7px; }
+    .input, .select {
+      min-height: 50px; padding: 13px 14px; border-radius: 14px;
+      border: 1px solid #dbe3ee; background: #f7f9fc; font-size: 16px;
+    }
+    .btn { min-height: 50px; border-radius: 14px; font-size: 14px; }
+    .btn-primary { background: #1769e0; }
+    .btn-secondary { background: #f1f5f9; }
+    .poi-list-item { min-height: 76px; padding: 13px; border-radius: 16px; background: #f7f9fc; }
+    .poi-list-del { width: 42px; height: 42px; border-radius: 13px; }
+    .leaflet-control-attribution {
+      margin-bottom: 82px !important; margin-right: 8px !important;
+      border-radius: 8px; background: rgba(255,255,255,.78) !important;
+      backdrop-filter: blur(8px);
+    }
+    .leaflet-popup-content-wrapper { border-radius: 16px; }
+    .leaflet-popup-content { margin: 14px; }
+    .nav-link { min-height: 42px; display: flex; align-items: center; justify-content: center; border-radius: 11px; }
+    .toast-box { bottom: calc(var(--safe-bottom) + 82px); width: calc(100% - 36px); max-width: 420px; }
+    @media (min-width: 700px) {
+      .header-dock, .bottom-dock { left: 18px; right: 18px; }
+      .bottom-sheet { border-radius: 26px; margin-bottom: 14px; }
+    }
+    @media (max-width: 380px) {
+      .header-dock { left: 8px; right: 8px; }
+      .header-row { gap: 6px; }
+      .pill-select { padding-left: 10px; font-size: 12px; }
+      .bottom-dock { left: 9px; right: 9px; gap: 7px; }
+      .fab-secondary { padding-inline: 12px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- Cabecera Flotante -->
+  <div class="header-dock">
+    <div class="header-row">
+      <select id="tipoFilter" class="pill-select" aria-label="Filtrar tipo de parada">
+        <option value="TODOS">Todos los tipos</option>
+        <option value="Área de descanso">Área de descanso</option>
+        <option value="Estación de servicio">Estación de servicio</option>
+        <option value="Peaje">Peaje</option>
+        <option value="Restaurante / Comida">Restaurante / Comida</option>
+        <option value="Mirador / Turístico">Mirador / Turístico</option>
+        <option value="Otro">Otro</option>
+      </select>
+
+      <select id="sentidoFilter" class="pill-select" aria-label="Filtrar sentido">
+        <option value="TODOS">Todos los sentidos</option>
+        <option value="Norte-Sur">Norte-Sur</option>
+        <option value="Sur-Norte">Sur-Norte</option>
+      </select>
+
+      <button id="settingsBtn" class="circle-btn" aria-label="Configuración" title="Configuración">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </button>
+    </div>
+
+    <div class="status-strip">
+      <div class="status-chip">
+        <span id="gpsDot" class="dot"></span>
+        <span id="gpsLabel">GPS...</span>
+      </div>
+      <div class="status-chip">
+        <span id="syncDot" class="dot"></span>
+        <span id="syncLabel">Conectando...</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mapa -->
+  <div id="map" role="application" aria-label="Mapa interactivo de paradas"></div>
+
+  <!-- Controles Inferiores (Uso con una mano) -->
+  <div class="bottom-dock">
+    <button id="centerGpsBtn" class="fab-secondary fab-gps" aria-label="Mi ubicación">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <polygon points="3 11 22 2 13 21 11 13 3 11"></polygon>
+      </svg>
+    </button>
+
+    <button id="listBtn" class="fab-secondary" aria-label="Ver listado de paradas">
+      <span>Lista (<span id="listCountBadge">0</span>)</span>
+    </button>
+
+    <button id="addGpsBtn" class="fab-add">
+      <span>+ Agregar</span>
+    </button>
+  </div>
+
+  <!-- Bottom Sheet: Listado de Paradas -->
+  <div id="listSheet" class="sheet-backdrop" role="dialog" aria-modal="true" aria-label="Listado de paradas" aria-hidden="true">
+    <div class="bottom-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-title">
+        <span>Listado de Paradas</span>
+        <span id="listSheetCount" style="font-size:13px; color:var(--text-muted); font-weight:700;"></span>
+      </div>
+      <div id="poiListContainer" class="poi-list-container"></div>
+      <button type="button" id="closeListBtn" class="btn btn-primary" style="width:100%;">Cerrar Lista</button>
+    </div>
+  </div>
+
+  <!-- Bottom Sheet: Crear Parada -->
+  <div id="createSheet" class="sheet-backdrop" role="dialog" aria-modal="true" aria-label="Crear parada" aria-hidden="true">
+    <div class="bottom-sheet">
+      <div class="sheet-handle"></div>
+      <h2 class="sheet-title">Nueva Parada en Ruta</h2>
+
+      <form id="poiForm">
+        <div class="field">
+          <label for="poiLugar">LUGAR *</label>
+          <input type="text" id="poiLugar" class="input" required placeholder="Ej. Suegros Mañil">
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="poiTipo">TIPO PARADA *</label>
+            <select id="poiTipo" class="select">
+              <option value="Área de descanso">Área de descanso</option>
+              <option value="Estación de servicio">Estación de servicio</option>
+              <option value="Peaje">Peaje</option>
+              <option value="Restaurante / Comida">Restaurante / Comida</option>
+              <option value="Mirador / Turístico">Mirador / Turístico</option>
+              <option value="Otro">Otro</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="poiKm">KM *</label>
+            <input type="number" id="poiKm" class="input" step="any" min="0" value="0" required placeholder="Ej. 245.5">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="poiSentido">SENTIDO *</label>
+          <select id="poiSentido" class="select">
+            <option value="Norte-Sur">Norte-Sur</option>
+            <option value="Sur-Norte">Sur-Norte</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="poiGpsInput">GPS (Latitud, Longitud) *</label>
+          <input type="text" id="poiGpsInput" class="input input-mono" required placeholder="-37.628405, -72.115413">
+        </div>
+
+        <div class="btn-group">
+          <button type="button" id="cancelCreateBtn" class="btn btn-secondary">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar Parada</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Bottom Sheet Unificado: Configuración (Mapa Base + Ruta/Grupo + Respaldos) -->
+  <div id="settingsSheet" class="sheet-backdrop" role="dialog" aria-modal="true" aria-label="Configuración" aria-hidden="true">
+    <div class="bottom-sheet">
+      <div class="sheet-handle"></div>
+      <h2 class="sheet-title">Configuración</h2>
+
+      <!-- Sección 1: Tipo de Mapa Base -->
+      <div class="section-heading">1. Estilo de Mapa Base</div>
+      <div class="field">
+        <label for="mapLayerSelect">Seleccionar proveedor de mapa</label>
+        <select id="mapLayerSelect" class="select">
+          <option value="osm">OpenStreetMap (Estándar)</option>
+          <option value="google_streets">Google Maps (Calles)</option>
+          <option value="google_hybrid">Google Maps (Satélite + Calles)</option>
+          <option value="google_sat">Google Maps (Satélite Puro)</option>
+          <option value="esri_sat">Esri World Imagery (Satélite)</option>
+          <option value="carto_voyager">Carto Voyager (Vial Claro)</option>
+          <option value="carto_dark">Carto Dark (Modo Nocturno)</option>
+          <option value="opentopo">OpenTopoMap (Relieve / Topográfico)</option>
+        </select>
+      </div>
+
+      <hr class="section-divider">
+
+      <!-- Sección 2: Conexión al Grupo / Ruta Compartida -->
+      <div class="section-heading">2. Ruta y Sincronización (Room)</div>
+      <div class="field">
+        <label for="roomSelect">Ruta / Grupo Predeterminado</label>
+        <select id="roomSelect" class="select">
+          <option value="hacia-puerto-montt">Hacia Puerto Montt</option>
+          <option value="hacia-la-serena">Hacia La Serena</option>
+          <option value="__custom__">Otro grupo personalizado...</option>
+        </select>
+      </div>
+
+      <div class="field" id="customRoomField" style="display:none;">
+        <label for="customRoomInput">Código de Grupo Personalizado</label>
+        <input type="text" id="customRoomInput" class="input" placeholder="Ej. ruta-patagonia">
+      </div>
+
+      <div class="field">
+        <label for="userAliasInput">Tu Nombre / Alias</label>
+        <input type="text" id="userAliasInput" class="input" placeholder="Ej. Lizardo">
+      </div>
+
+      <div class="btn-group vertical">
+        <button type="button" id="saveSettingsBtn" class="btn btn-primary">Guardar y Conectar</button>
+        <button type="button" id="shareInviteBtn" class="btn btn-secondary">Compartir Enlace de Invitación (Android)</button>
+      </div>
+
+      <hr class="section-divider">
+
+      <!-- Sección 3: Exportar / Importar Respaldos -->
+      <div class="section-heading">3. Respaldo y Archivos</div>
+      <div class="btn-group vertical">
+        <button type="button" id="exportJsonBtn" class="btn btn-secondary">Exportar respaldo (.JSON)</button>
+        <button type="button" id="exportKmlBtn" class="btn btn-secondary">Exportar para Google Earth / Maps (.KML)</button>
+        <button type="button" id="importJsonBtn" class="btn btn-secondary">Importar desde archivo (.JSON)</button>
+        <button type="button" id="closeSettingsBtn" class="btn btn-secondary" style="margin-top:6px;">Cerrar</button>
+      </div>
+      <input type="file" id="importFileInput" accept=".json,application/json" style="display:none;">
+    </div>
+  </div>
+
+  <!-- Bottom Sheet: Confirmar Eliminación -->
+  <div id="deleteSheet" class="sheet-backdrop" role="dialog" aria-modal="true" aria-label="Confirmar eliminación" aria-hidden="true">
+    <div class="bottom-sheet">
+      <div class="sheet-handle"></div>
+      <h2 class="sheet-title">Eliminar Parada</h2>
+      <p id="deleteMsg" style="font-size:14px; color:var(--text-muted); margin-bottom:14px;"></p>
+      <div class="btn-group">
+        <button type="button" id="cancelDeleteBtn" class="btn btn-secondary">Cancelar</button>
+        <button type="button" id="confirmDeleteBtn" class="btn btn-danger">Eliminar para todos</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastBox" class="toast-box"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+    import { getDatabase, ref, onValue, set, remove, update } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
+
+    // =========================================================================
+    // CONFIGURACIÓN FIREBASE (mapas-90c5f)
+    // =========================================================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyA1GUr94zaTqKfkBV6PdqeSfFSfk2BHmBU",
+      authDomain: "mapas-90c5f.firebaseapp.com",
+      databaseURL: "https://mapas-90c5f-default-rtdb.firebaseio.com",
+      projectId: "mapas-90c5f",
+      storageBucket: "mapas-90c5f.firebasestorage.app",
+      messagingSenderId: "268220101670",
+      appId: "1:268220101670:web:6e7b6c1cf38dbd18fce2e7"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    // =========================================================================
+    // CAPAS DE MAPA DISPONIBLES (8 opciones gratuitas)
+    // =========================================================================
+    const MAP_LAYERS_CONFIG = {
+      osm: {
+        name: 'OpenStreetMap',
+        url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+        options: { maxZoom: 19, attribution: '&copy; OpenStreetMap' }
+      },
+      google_streets: {
+        name: 'Google Maps Calles',
+        url: 'https://{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}',
+        options: { maxZoom: 20, subdomains: ['mt0', 'mt1', 'mt2', 'mt3'], attribution: '&copy; Google Maps' }
+      },
+      google_hybrid: {
+        name: 'Google Satélite + Calles',
+        url: 'https://{s}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}',
+        options: { maxZoom: 20, subdomains: ['mt0', 'mt1', 'mt2', 'mt3'], attribution: '&copy; Google Maps' }
+      },
+      google_sat: {
+        name: 'Google Satélite Puro',
+        url: 'https://{s}.google.com/vt/lyrs=s&x={x}&y={y}&z={z}',
+        options: { maxZoom: 20, subdomains: ['mt0', 'mt1', 'mt2', 'mt3'], attribution: '&copy; Google Maps' }
+      },
+      esri_sat: {
+        name: 'Esri Satélite',
+        url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+        options: { maxZoom: 19, attribution: '&copy; Esri' }
+      },
+      carto_voyager: {
+        name: 'Carto Voyager',
+        url: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
+        options: { maxZoom: 20, subdomains: 'abcd', attribution: '&copy; OSM &copy; CARTO' }
+      },
+      carto_dark: {
+        name: 'Carto Nocturno',
+        url: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
+        options: { maxZoom: 20, subdomains: 'abcd', attribution: '&copy; OSM &copy; CARTO' }
+      },
+      opentopo: {
+        name: 'OpenTopoMap',
+        url: 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',
+        options: { maxZoom: 17, attribution: '&copy; OpenTopoMap' }
+      }
+    };
+
+    const PRESET_ROOMS = {
+      'hacia-puerto-montt': 'Hacia Puerto Montt',
+      'hacia-la-serena': 'Hacia La Serena'
+    };
+
+    // =========================================================================
+    // ESTADO Y PREFERENCIAS
+    // =========================================================================
+    const LOCAL_CACHE_PREFIX = 'paradas_ruta_cache_';
+    const PREFS_KEY = 'paradas_ruta_prefs_v2';
+    const FALLBACK_COORDS = { lat: -33.495, lng: -70.713 };
+
+    const TIPO_COLORS = {
+      'Área de descanso': '#16a34a',
+      'Estación de servicio': '#2563eb',
+      'Peaje': '#dc2626',
+      'Restaurante / Comida': '#ea580c',
+      'Mirador / Turístico': '#9333ea',
+      'Otro': '#64748b'
+    };
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const savedPrefs = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}');
+
+    let roomCode = sanitizeRoomCode(urlParams.get('grupo') || savedPrefs.roomCode || 'hacia-puerto-montt');
+    let userAlias = savedPrefs.userAlias || 'Lizardo';
+    let activeMapKey = MAP_LAYERS_CONFIG[savedPrefs.activeMapKey] ? savedPrefs.activeMapKey : 'osm';
+    savePrefs();
+
+    let poisMap = {};
+    let leafletMarkersById = {};
+    let map = null;
+    let currentTileLayer = null;
+    let markersLayer = null;
+    let userMarker = null;
+    let userCircle = null;
+    let currentPos = null;
+    let deleteTargetId = null;
+    let unsubscribeRoom = null;
+
+    // =========================================================================
+    // UTILIDADES
+    // =========================================================================
+    function sanitizeRoomCode(raw) {
+      return String(raw || 'hacia-puerto-montt')
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9_-]/g, '-')
+        .replace(/-+/g, '-')
+        .slice(0, 40) || 'hacia-puerto-montt';
+    }
+
+    function getRoomDisplayName(code) {
+      return PRESET_ROOMS[code] || code;
+    }
+
+    function savePrefs() {
+      localStorage.setItem(PREFS_KEY, JSON.stringify({ roomCode, userAlias, activeMapKey }));
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      const el = document.createElement('div');
+      el.className = 'toast-msg';
+      el.textContent = msg;
+      box.innerHTML = '';
+      box.appendChild(el);
+    }
+
+    function generateId() {
+      return 'parada_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function parseGpsString(raw) {
+      const parts = String(raw || '').split(',').map(s => Number(s.trim()));
+      if (parts.length !== 2 || Number.isNaN(parts[0]) || Number.isNaN(parts[1])) return null;
+      const [lat, lng] = parts;
+      if (lat < -90 || lat > 90 || lng < -180 || lng > 180) return null;
+      return { lat, lng };
+    }
+
+    function updateGpsChip(status, text) {
+      const dot = document.getElementById('gpsDot');
+      dot.className = 'dot' + (status === 'ok' ? ' ok' : status === 'err' ? ' err' : '');
+      document.getElementById('gpsLabel').textContent = text;
+    }
+
+    function updateSyncChip(status, text) {
+      const dot = document.getElementById('syncDot');
+      dot.className = 'dot' + (status === 'ok' ? ' ok' : status === 'err' ? ' err' : '');
+      document.getElementById('syncLabel').textContent = text;
+    }
+
+    function getFilteredList() {
+      const fTipo = document.getElementById('tipoFilter').value;
+      const fSentido = document.getElementById('sentidoFilter').value;
+
+      return Object.values(poisMap)
+        .filter(p => {
+          const matchTipo = fTipo === 'TODOS' || p.tipoParada === fTipo;
+          const matchSentido = fSentido === 'TODOS' || p.sentido === fSentido;
+          return matchTipo && matchSentido;
+        })
+        .sort((a, b) => (Number(a.km) || 0) - (Number(b.km) || 0));
+    }
+
+    // =========================================================================
+    // SINCRONIZACIÓN TIEMPO REAL (Firebase + Caché Offline)
+    // =========================================================================
+    function loadLocalCache() {
+      try {
+        const cached = localStorage.getItem(LOCAL_CACHE_PREFIX + roomCode);
+        poisMap = cached ? JSON.parse(cached) : {};
+      } catch {
+        poisMap = {};
+      }
+      refreshUI();
+    }
+
+    function saveLocalCache() {
+      try {
+        localStorage.setItem(LOCAL_CACHE_PREFIX + roomCode, JSON.stringify(poisMap));
+      } catch {}
+    }
+
+    function connectToRoom(newRoomCode) {
+      roomCode = sanitizeRoomCode(newRoomCode);
+      savePrefs();
+
+      const newUrl = new URL(window.location);
+      newUrl.searchParams.set('grupo', roomCode);
+      window.history.replaceState({}, '', newUrl);
+
+      loadLocalCache();
+
+      if (unsubscribeRoom) unsubscribeRoom();
+      const labelName = getRoomDisplayName(roomCode);
+      updateSyncChip('wait', `Conectando: ${labelName}...`);
+
+      const roomRef = ref(db, `rooms/${roomCode}/paradas`);
+      unsubscribeRoom = onValue(
+        roomRef,
+        (snapshot) => {
+          poisMap = snapshot.val() || {};
+          saveLocalCache();
+          refreshUI();
+          updateSyncChip('ok', `${labelName} (${Object.keys(poisMap).length})`);
+        },
+        (error) => {
+          updateSyncChip('err', `Error DB: ${error.code || 'Permiso/Red'}`);
+          showToast(`Firebase: ${error.message}`);
+        }
+      );
+    }
+
+    async function persistParada(parada) {
+      poisMap[parada.id] = parada;
+      saveLocalCache();
+      refreshUI();
+
+      try {
+        await set(ref(db, `rooms/${roomCode}/paradas/${parada.id}`), parada);
+      } catch (err) {
+        showToast(`Error nube (${err.code || 'red'}): guardado local.`);
+      }
+    }
+
+    async function deleteParadaById(id) {
+      delete poisMap[id];
+      saveLocalCache();
+      refreshUI();
+
+      try {
+        await remove(ref(db, `rooms/${roomCode}/paradas/${id}`));
+      } catch {
+        showToast('Error de red al eliminar en la nube.');
+      }
+    }
+
+    // =========================================================================
+    // MAPA LEAFLET, CAPAS BASE Y LISTADO SINCRONIZADO
+    // =========================================================================
+    function setMapBaseLayer(layerKey) {
+      const cfg = MAP_LAYERS_CONFIG[layerKey] || MAP_LAYERS_CONFIG.osm;
+      activeMapKey = layerKey;
+      savePrefs();
+
+      if (currentTileLayer) {
+        map.removeLayer(currentTileLayer);
+      }
+      currentTileLayer = L.tileLayer(cfg.url, cfg.options).addTo(map);
+    }
+
+    function initMap() {
+      map = L.map('map', { zoomControl: false }).setView([FALLBACK_COORDS.lat, FALLBACK_COORDS.lng], 14);
+      setMapBaseLayer(activeMapKey);
+
+      markersLayer = L.layerGroup().addTo(map);
+
+      map.on('click', (e) => openCreateSheet(e.latlng.lat, e.latlng.lng));
+      map.on('contextmenu', (e) => openCreateSheet(e.latlng.lat, e.latlng.lng));
+    }
+
+    function refreshUI() {
+      const list = getFilteredList();
+      document.getElementById('listCountBadge').textContent = list.length;
+      renderMarkers(list);
+      renderListSheet(list);
+    }
+
+    function renderMarkers(list) {
+      if (!markersLayer) return;
+      markersLayer.clearLayers();
+      leafletMarkersById = {};
+
+      list.forEach(p => {
+        const color = TIPO_COLORS[p.tipoParada] || TIPO_COLORS['Otro'];
+        const marker = L.circleMarker([p.lat, p.lng], {
+          radius: 10,
+          fillColor: color,
+          color: '#ffffff',
+          weight: 2.5,
+          fillOpacity: 0.95
+        });
+
+        const gpsString = `${p.lat}, ${p.lng}`;
+        const geoUrl = `geo:${p.lat},${p.lng}?q=${p.lat},${p.lng}(${encodeURIComponent(p.lugar)})`;
+        const wazeUrl = `https://waze.com/ul?ll=${p.lat},${p.lng}&navigate=yes`;
+
+        const container = document.createElement('div');
+        container.className = 'poi-card';
+        container.innerHTML = `
+          <div class="poi-card-title">${escapeHtml(p.lugar)}</div>
+          <div class="poi-specs">
+            <span class="spec-label">TIPO:</span>
+            <span class="spec-val">${escapeHtml(p.tipoParada)}</span>
+            <span class="spec-label">KM:</span>
+            <span class="spec-val">${escapeHtml(String(p.km ?? 0))}</span>
+            <span class="spec-label">SENTIDO:</span>
+            <span class="spec-val">${escapeHtml(p.sentido)}</span>
+            <span class="spec-label">GPS:</span>
+            <span class="spec-val spec-mono">${escapeHtml(gpsString)}</span>
+            <span class="spec-label">AUTOR:</span>
+            <span class="spec-val">${escapeHtml(p.author || 'Usuario')}</span>
+          </div>
+          <div class="poi-card-btns">
+            <a href="${geoUrl}" class="nav-link nav-gmaps">Abrir en Maps / App</a>
+            <a href="${wazeUrl}" target="_blank" rel="noopener" class="nav-link nav-waze">Navegar con Waze</a>
+            <button type="button" class="nav-link nav-del">Eliminar</button>
+          </div>
+        `;
+
+        container.querySelector('.nav-del').addEventListener('click', () => {
+          openDeleteSheet(p.id, p.lugar);
+        });
+
+        marker.bindPopup(container);
+        marker.addTo(markersLayer);
+        leafletMarkersById[p.id] = marker;
+      });
+    }
+
+    function renderListSheet(list) {
+      const container = document.getElementById('poiListContainer');
+      document.getElementById('listSheetCount').textContent = `${list.length} paradas`;
+      container.innerHTML = '';
+
+      if (list.length === 0) {
+        container.innerHTML = `<p style="font-size:13px; color:var(--text-muted); text-align:center; padding:18px 0;">
+          No hay paradas registradas para los filtros actuales.
+        </p>`;
+        return;
+      }
+
+      list.forEach(p => {
+        const item = document.createElement('div');
+        item.className = 'poi-list-item';
+        item.innerHTML = `
+          <div class="poi-list-info">
+            <div class="poi-list-name">${escapeHtml(p.lugar)}</div>
+            <div class="poi-list-sub">${escapeHtml(p.tipoParada)} • KM ${escapeHtml(String(p.km ?? 0))} • ${escapeHtml(p.sentido)}</div>
+            <div class="poi-list-gps">${p.lat}, ${p.lng}</div>
+          </div>
+          <button type="button" class="poi-list-del" title="Eliminar">✕</button>
+        `;
+
+        item.querySelector('.poi-list-info').addEventListener('click', () => {
+          toggleSheet('listSheet', false);
+          map.setView([p.lat, p.lng], 16);
+          const marker = leafletMarkersById[p.id];
+          if (marker) marker.openPopup();
+        });
+
+        item.querySelector('.poi-list-del').addEventListener('click', (e) => {
+          e.stopPropagation();
+          openDeleteSheet(p.id, p.lugar);
+        });
+
+        container.appendChild(item);
+      });
+    }
+
+    // =========================================================================
+    // GEOLOCALIZACIÓN ANDROID
+    // =========================================================================
+    function initGeolocation() {
+      if (!('geolocation' in navigator)) {
+        updateGpsChip('err', 'Sin GPS');
+        return;
+      }
+
+      let centeredOnce = false;
+
+      navigator.geolocation.watchPosition(
+        (pos) => {
+          const { latitude, longitude, accuracy } = pos.coords;
+          currentPos = { lat: latitude, lng: longitude };
+          updateGpsChip('ok', `GPS ±${Math.round(accuracy)}m`);
+
+          if (!userMarker) {
+            const icon = L.divIcon({ className: 'user-dot', iconSize: [18, 18], iconAnchor: [9, 9] });
+            userMarker = L.marker([latitude, longitude], { icon, interactive: false }).addTo(map);
+            userCircle = L.circle([latitude, longitude], {
+              radius: accuracy, color: '#2563eb', fillOpacity: 0.1, weight: 1, interactive: false
+            }).addTo(map);
+          } else {
+            userMarker.setLatLng([latitude, longitude]);
+            userCircle.setLatLng([latitude, longitude]).setRadius(accuracy);
+          }
+
+          if (!centeredOnce) {
+            map.setView([latitude, longitude], 16);
+            centeredOnce = true;
+          }
+        },
+        () => {
+          updateGpsChip('err', 'GPS inactivo');
+          if (!centeredOnce) {
+            showToast('GPS no disponible. Mostrando Santiago.');
+            centeredOnce = true;
+          }
+        },
+        { enableHighAccuracy: true, timeout: 15000, maximumAge: 5000 }
+      );
+    }
+
+    // =========================================================================
+    // BOTTOM SHEETS Y EVENTOS
+    // =========================================================================
+    let activeSheetId = null;
+    let sheetHistoryState = false;
+
+    function toggleSheet(id, show) {
+      const sheet = document.getElementById(id);
+      if (!sheet) return;
+
+      if (show) {
+        document.querySelectorAll('.sheet-backdrop.open').forEach(el => {
+          el.classList.remove('open');
+          el.setAttribute('aria-hidden', 'true');
+        });
+        activeSheetId = id;
+        sheet.classList.add('open');
+        sheet.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+        if (!sheetHistoryState) {
+          history.pushState({ paradasSheet: id }, '');
+          sheetHistoryState = true;
+        }
+        const firstField = sheet.querySelector('input, select, button');
+        if (firstField) setTimeout(() => firstField.focus({ preventScroll: true }), 80);
+      } else {
+        sheet.classList.remove('open');
+        sheet.setAttribute('aria-hidden', 'true');
+        activeSheetId = null;
+        document.body.style.overflow = '';
+        if (sheetHistoryState && history.state?.paradasSheet) {
+          sheetHistoryState = false;
+          history.back();
+        }
+      }
+    }
+
+    document.querySelectorAll('.sheet-backdrop').forEach(backdrop => {
+      backdrop.addEventListener('click', event => {
+        if (event.target === backdrop) toggleSheet(backdrop.id, false);
+      });
+    });
+
+    window.addEventListener('popstate', () => {
+      if (activeSheetId) {
+        const sheet = document.getElementById(activeSheetId);
+        sheet.classList.remove('open');
+        sheet.setAttribute('aria-hidden', 'true');
+        activeSheetId = null;
+        document.body.style.overflow = '';
+      }
+      sheetHistoryState = false;
+    });
+
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && activeSheetId) toggleSheet(activeSheetId, false);
+    });
+
+    function openCreateSheet(lat, lng) {
+      document.getElementById('poiForm').reset();
+      document.getElementById('poiKm').value = '0';
+      document.getElementById('poiGpsInput').value = `${Number(lat)}, ${Number(lng)}`;
+      toggleSheet('createSheet', true);
+    }
+
+    function openDeleteSheet(id, lugar) {
+      deleteTargetId = id;
+      document.getElementById('deleteMsg').textContent =
+        `¿Eliminar la parada "${lugar}" de "${getRoomDisplayName(roomCode)}"? Se borrará en todos los dispositivos conectados.`;
+      toggleSheet('deleteSheet', true);
+    }
+
+    document.getElementById('tipoFilter').addEventListener('change', refreshUI);
+    document.getElementById('sentidoFilter').addEventListener('change', refreshUI);
+
+    document.getElementById('listBtn').addEventListener('click', () => {
+      renderListSheet(getFilteredList());
+      toggleSheet('listSheet', true);
+    });
+    document.getElementById('closeListBtn').addEventListener('click', () => toggleSheet('listSheet', false));
+
+    document.getElementById('centerGpsBtn').addEventListener('click', () => {
+      if (currentPos) {
+        map.setView([currentPos.lat, currentPos.lng], 16);
+      } else {
+        showToast('Obteniendo ubicación...');
+      }
+    });
+
+    document.getElementById('addGpsBtn').addEventListener('click', () => {
+      if (currentPos) {
+        openCreateSheet(currentPos.lat, currentPos.lng);
+      } else {
+        const c = map.getCenter();
+        showToast('Sin señal GPS: usando centro del mapa.');
+        openCreateSheet(c.lat, c.lng);
+      }
+    });
+
+    document.getElementById('cancelCreateBtn').addEventListener('click', () => toggleSheet('createSheet', false));
+
+    document.getElementById('poiForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const lugar = document.getElementById('poiLugar').value.trim();
+      const tipoParada = document.getElementById('poiTipo').value;
+      const kmRaw = document.getElementById('poiKm').value;
+      const sentido = document.getElementById('poiSentido').value;
+      const coords = parseGpsString(document.getElementById('poiGpsInput').value);
+
+      if (!lugar) return showToast('El campo LUGAR es obligatorio.');
+      if (!coords) return showToast('Formato GPS inválido. Use: latitud, longitud');
+
+      const newParada = {
+        id: generateId(),
+        lugar,
+        tipoParada,
+        km: kmRaw === '' ? 0 : Number(kmRaw),
+        lat: coords.lat,
+        lng: coords.lng,
+        gps: `${coords.lat}, ${coords.lng}`,
+        sentido,
+        author: userAlias,
+        createdAt: new Date().toISOString()
+      };
+
+      toggleSheet('createSheet', false);
+      await persistParada(newParada);
+      map.setView([coords.lat, coords.lng], 16);
+      showToast('Parada guardada.');
+    });
+
+    // =========================================================================
+    // CONFIGURACIÓN UNIFICADA (Engranaje)
+    // =========================================================================
+    const roomSelect = document.getElementById('roomSelect');
+    const customRoomField = document.getElementById('customRoomField');
+    const customRoomInput = document.getElementById('customRoomInput');
+    const mapLayerSelect = document.getElementById('mapLayerSelect');
+
+    roomSelect.addEventListener('change', () => {
+      customRoomField.style.display = roomSelect.value === '__custom__' ? 'block' : 'none';
+    });
+
+    mapLayerSelect.addEventListener('change', () => {
+      setMapBaseLayer(mapLayerSelect.value);
+      showToast(`Mapa: ${MAP_LAYERS_CONFIG[mapLayerSelect.value].name}`);
+    });
+
+    document.getElementById('settingsBtn').addEventListener('click', () => {
+      mapLayerSelect.value = activeMapKey;
+      document.getElementById('userAliasInput').value = userAlias;
+
+      if (PRESET_ROOMS[roomCode]) {
+        roomSelect.value = roomCode;
+        customRoomField.style.display = 'none';
+      } else {
+        roomSelect.value = '__custom__';
+        customRoomField.style.display = 'block';
+        customRoomInput.value = roomCode;
+      }
+
+      toggleSheet('settingsSheet', true);
+    });
+
+    document.getElementById('closeSettingsBtn').addEventListener('click', () => toggleSheet('settingsSheet', false));
+
+    document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+      const aliasVal = document.getElementById('userAliasInput').value.trim();
+      if (aliasVal) userAlias = aliasVal;
+
+      const selectedRoom = roomSelect.value === '__custom__'
+        ? customRoomInput.value.trim()
+        : roomSelect.value;
+
+      toggleSheet('settingsSheet', false);
+      connectToRoom(selectedRoom || 'hacia-puerto-montt');
+      showToast(`Conectado a: ${getRoomDisplayName(roomCode)}`);
+    });
+
+    document.getElementById('shareInviteBtn').addEventListener('click', async () => {
+      const shareUrl = `${window.location.origin}${window.location.pathname}?grupo=${encodeURIComponent(roomCode)}`;
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: 'Paradas en Ruta',
+            text: `Únete a la ruta "${getRoomDisplayName(roomCode)}":`,
+            url: shareUrl
+          });
+        } catch {}
+      } else {
+        try {
+          if (navigator.clipboard?.writeText) {
+            await navigator.clipboard.writeText(shareUrl);
+          } else {
+            const temp = document.createElement('textarea');
+            temp.value = shareUrl;
+            temp.style.position = 'fixed';
+            temp.style.opacity = '0';
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            temp.remove();
+          }
+          showToast('Enlace copiado al portapapeles.');
+        } catch {
+          showToast('No fue posible copiar el enlace.');
+        }
+      }
+    });
+
+    // Exportar / Importar
+    function downloadFile(content, filename, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    document.getElementById('exportJsonBtn').addEventListener('click', () => {
+      const list = Object.values(poisMap);
+      if (!list.length) return showToast('No hay paradas para exportar.');
+      downloadFile(JSON.stringify(list, null, 2), `paradas_${roomCode}.json`, 'application/json');
+      toggleSheet('settingsSheet', false);
+    });
+
+    document.getElementById('exportKmlBtn').addEventListener('click', () => {
+      const list = Object.values(poisMap);
+      if (!list.length) return showToast('No hay paradas para exportar.');
+      const placemarks = list.map(p => `
+    <Placemark>
+      <name>${escapeHtml(p.lugar)}</name>
+      <description><![CDATA[TIPO PARADA: ${p.tipoParada}
+KM: ${p.km}
+GPS: ${p.lat}, ${p.lng}
+SENTIDO: ${p.sentido}]]></description>
+      <ExtendedData>
+        <Data name="TIPO PARADA"><value>${escapeHtml(p.tipoParada)}</value></Data>
+        <Data name="KM"><value>${escapeHtml(String(p.km))}</value></Data>
+        <Data name="SENTIDO"><value>${escapeHtml(p.sentido)}</value></Data>
+      </ExtendedData>
+      <Point><coordinates>${p.lng},${p.lat},0</coordinates></Point>
+    </Placemark>`).join('');
+
+      const kml = `<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>${escapeHtml(getRoomDisplayName(roomCode))}</name>${placemarks}</Document></kml>`;
+      downloadFile(kml, `paradas_${roomCode}.kml`, 'application/vnd.google-earth.kml+xml');
+      toggleSheet('settingsSheet', false);
+    });
+
+    document.getElementById('importJsonBtn').addEventListener('click', () => {
+      document.getElementById('importFileInput').click();
+    });
+
+    document.getElementById('importFileInput').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (ev) => {
+        try {
+          const arr = JSON.parse(ev.target.result);
+          if (!Array.isArray(arr)) throw new Error();
+          const updates = {};
+          let count = 0;
+
+          arr.forEach(item => {
+            const lugar = item.lugar || item.LUGAR || item.name;
+            const parsedCoords = (typeof item.lat === 'number' && typeof item.lng === 'number')
+              ? { lat: item.lat, lng: item.lng }
+              : parseGpsString(item.gps || item.GPS);
+
+            if (lugar && parsedCoords) {
+              const id = item.id || generateId();
+              const rawSentido = String(item.sentido || item.SENTIDO || 'Norte-Sur').trim();
+              const sentidoValid = rawSentido === 'Sur-Norte' ? 'Sur-Norte' : 'Norte-Sur';
+
+              const obj = {
+                id,
+                lugar: String(lugar).trim(),
+                tipoParada: item.tipoParada || item['TIPO PARADA'] || 'Otro',
+                km: Number(item.km ?? item.KM ?? 0) || 0,
+                lat: parsedCoords.lat,
+                lng: parsedCoords.lng,
+                gps: `${parsedCoords.lat}, ${parsedCoords.lng}`,
+                sentido: sentidoValid,
+                author: item.author || userAlias,
+                createdAt: item.createdAt || new Date().toISOString()
+              };
+              poisMap[id] = obj;
+              updates[`rooms/${roomCode}/paradas/${id}`] = obj;
+              count++;
+            }
+          });
+
+          saveLocalCache();
+          refreshUI();
+          if (count > 0) {
+            await update(ref(db), updates);
+          }
+          toggleSheet('settingsSheet', false);
+          showToast(`${count} paradas importadas.`);
+        } catch {
+          showToast('Archivo JSON inválido.');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    // Eliminación
+    document.getElementById('cancelDeleteBtn').addEventListener('click', () => toggleSheet('deleteSheet', false));
+    document.getElementById('confirmDeleteBtn').addEventListener('click', async () => {
+      if (deleteTargetId) {
+        await deleteParadaById(deleteTargetId);
+        map.closePopup();
+        showToast('Parada eliminada.');
+      }
+      toggleSheet('deleteSheet', false);
+    });
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+    }
+
+    initMap();
+    initGeolocation();
+    connectToRoom(roomCode);
+  </script>
+</body>
+</html>
