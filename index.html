@@ -149,15 +149,15 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       pointer-events: none;
     }
 
     .bottom-dock > * { pointer-events: auto; }
 
-    .fab-gps {
-      width: 54px;
+    .fab-secondary {
       height: 54px;
+      padding: 0 16px;
       border-radius: 27px;
       background: var(--bg-card);
       border: 1px solid var(--border);
@@ -165,15 +165,24 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      color: var(--primary);
+      gap: 6px;
+      color: var(--text-main);
+      font-size: 14px;
+      font-weight: 700;
       cursor: pointer;
     }
 
-    .fab-gps:active { transform: scale(0.92); }
+    .fab-gps {
+      width: 54px;
+      padding: 0;
+      color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .fab-secondary:active { transform: scale(0.94); }
 
     .fab-add {
       flex: 1;
-      max-width: 240px;
       height: 54px;
       border-radius: 27px;
       background: var(--primary);
@@ -185,7 +194,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 6px;
       cursor: pointer;
     }
 
@@ -213,7 +222,7 @@
       box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.22);
       transform: translateY(100%);
       transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
-      max-height: 92dvh;
+      max-height: 88dvh;
       overflow-y: auto;
     }
 
@@ -231,6 +240,9 @@
       font-size: 18px;
       font-weight: 800;
       margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
 
     .field-row {
@@ -298,7 +310,63 @@
     .btn-secondary { background: var(--bg-subtle); color: var(--text-main); }
     .btn-danger { background: var(--danger); color: #ffffff; }
 
-    /* Popup de marcador con estructura tabular */
+    /* Listado de Paradas */
+    .poi-list-container {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .poi-list-item {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .poi-list-item:active { background: #e2e8f0; }
+
+    .poi-list-info { flex: 1; min-width: 0; }
+    .poi-list-name {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .poi-list-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .poi-list-gps {
+      font-family: monospace;
+      font-size: 11px;
+      color: #475569;
+      margin-top: 3px;
+    }
+
+    .poi-list-del {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: none;
+      background: #ffe4e6;
+      color: var(--danger);
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Popup de marcador */
     .poi-card { min-width: 230px; font-family: var(--font-sans); }
     .poi-card-title { font-size: 16px; font-weight: 800; margin-bottom: 6px; color: #0f172a; }
     
@@ -378,7 +446,7 @@
 </head>
 <body>
 
-  <!-- Cabecera Flotante con Filtros por Tipo de Parada y Sentido -->
+  <!-- Cabecera Flotante -->
   <div class="header-dock">
     <div class="header-row">
       <select id="tipoFilter" class="pill-select" aria-label="Filtrar tipo de parada">
@@ -428,23 +496,40 @@
     </div>
   </div>
 
-  <!-- Mapa -->
+  <!-- Mapa OpenStreetMap -->
   <div id="map"></div>
 
   <!-- Controles Inferiores (Uso con una mano) -->
   <div class="bottom-dock">
-    <button id="centerGpsBtn" class="fab-gps" aria-label="Mi ubicación">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+    <button id="centerGpsBtn" class="fab-secondary fab-gps" aria-label="Mi ubicación">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
         <polygon points="3 11 22 2 13 21 11 13 3 11"></polygon>
       </svg>
     </button>
 
+    <button id="listBtn" class="fab-secondary" aria-label="Ver listado de paradas">
+      <span>Lista (<span id="listCountBadge">0</span>)</span>
+    </button>
+
     <button id="addGpsBtn" class="fab-add">
-      <span>+ Agregar Parada</span>
+      <span>+ Agregar</span>
     </button>
   </div>
 
-  <!-- Bottom Sheet: Crear Parada (LUGAR, TIPO PARADA, KM, GPS, SENTIDO) -->
+  <!-- Bottom Sheet: Listado de Paradas -->
+  <div id="listSheet" class="sheet-backdrop">
+    <div class="bottom-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-title">
+        <span>Listado de Paradas</span>
+        <span id="listSheetCount" style="font-size:13px; color:var(--text-muted); font-weight:700;"></span>
+      </div>
+      <div id="poiListContainer" class="poi-list-container"></div>
+      <button type="button" id="closeListBtn" class="btn btn-primary" style="width:100%;">Cerrar Lista</button>
+    </div>
+  </div>
+
+  <!-- Bottom Sheet: Crear Parada -->
   <div id="createSheet" class="sheet-backdrop">
     <div class="bottom-sheet">
       <div class="sheet-handle"></div>
@@ -497,7 +582,7 @@
     </div>
   </div>
 
-  <!-- Bottom Sheet: Configuración de Sala Compartida y Alias -->
+  <!-- Bottom Sheet: Configuración de Sala Compartida -->
   <div id="roomSheet" class="sheet-backdrop">
     <div class="bottom-sheet">
       <div class="sheet-handle"></div>
@@ -557,13 +642,12 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
           integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 
-  <!-- Lógica Principal con Firebase Realtime Database -->
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getDatabase, ref, onValue, set, remove, update } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+    import { getDatabase, ref, onValue, set, remove, update } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
 
     // =========================================================================
-    // CONFIGURACIÓN FIREBASE (Reemplazar con los datos de su proyecto Spark)
+    // CONFIGURACIÓN FIREBASE (mapas-90c5f)
     // =========================================================================
     const firebaseConfig = {
       apiKey: "AIzaSyA1GUr94zaTqKfkBV6PdqeSfFSfk2BHmBU",
@@ -575,13 +659,19 @@
       appId: "1:268220101670:web:6e7b6c1cf38dbd18fce2e7"
     };
 
-    const isFirebaseConfigured = firebaseConfig.apiKey !== "AIzaSyA1GUr94zaTqKfkBV6PdqeSfFSfk2BHmBU";
+    const hasValidKeys = Boolean(firebaseConfig.apiKey && firebaseConfig.databaseURL);
+
     let db = null;
     let unsubscribeRoom = null;
+    let firebaseInitError = null;
 
-    if (isFirebaseConfigured) {
-      const app = initializeApp(firebaseConfig);
-      db = getDatabase(app);
+    if (hasValidKeys) {
+      try {
+        const app = initializeApp(firebaseConfig);
+        db = getDatabase(app);
+      } catch (err) {
+        firebaseInitError = err.message || "Error inicializando Firebase";
+      }
     }
 
     // =========================================================================
@@ -610,10 +700,11 @@
     const savedPrefs = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}');
 
     let roomCode = sanitizeRoomCode(urlParams.get('grupo') || savedPrefs.roomCode || 'ruta-chile');
-    let userAlias = savedPrefs.userAlias || 'Usuario Android';
+    let userAlias = savedPrefs.userAlias || 'Lizardo';
     savePrefs();
 
     let poisMap = {};
+    let leafletMarkersById = {};
     let map = null;
     let markersLayer = null;
     let userMarker = null;
@@ -676,6 +767,19 @@
       document.getElementById('syncLabel').textContent = text;
     }
 
+    function getFilteredList() {
+      const fTipo = document.getElementById('tipoFilter').value;
+      const fSentido = document.getElementById('sentidoFilter').value;
+
+      return Object.values(poisMap)
+        .filter(p => {
+          const matchTipo = fTipo === 'TODOS' || p.tipoParada === fTipo;
+          const matchSentido = fSentido === 'TODOS' || p.sentido === fSentido;
+          return matchTipo && matchSentido;
+        })
+        .sort((a, b) => (Number(a.km) || 0) - (Number(b.km) || 0));
+    }
+
     // =========================================================================
     // SINCRONIZACIÓN TIEMPO REAL (Firebase + Caché Offline)
     // =========================================================================
@@ -686,7 +790,7 @@
       } catch {
         poisMap = {};
       }
-      renderMarkers();
+      refreshUI();
     }
 
     function saveLocalCache() {
@@ -705,14 +809,14 @@
 
       loadLocalCache();
 
-      if (!isFirebaseConfigured || !db) {
-        updateSyncChip('err', `Local (${roomCode})`);
-        showToast('Modo local: configure Firebase para compartir.');
+      if (firebaseInitError || !db) {
+        updateSyncChip('err', 'Error init Firebase');
+        showToast(firebaseInitError || 'Error al iniciar Firebase');
         return;
       }
 
       if (unsubscribeRoom) unsubscribeRoom();
-      updateSyncChip('wait', `Sincronizando: ${roomCode}`);
+      updateSyncChip('wait', `Conectando: ${roomCode}...`);
 
       const roomRef = ref(db, `rooms/${roomCode}/paradas`);
       unsubscribeRoom = onValue(
@@ -720,12 +824,12 @@
         (snapshot) => {
           poisMap = snapshot.val() || {};
           saveLocalCache();
-          renderMarkers();
+          refreshUI();
           updateSyncChip('ok', `Grupo: ${roomCode} (${Object.keys(poisMap).length})`);
         },
-        () => {
-          updateSyncChip('err', 'Sin conexión (Offline)');
-          showToast('Trabajando con caché local.');
+        (error) => {
+          updateSyncChip('err', `Error DB: ${error.code || 'Permiso/Red'}`);
+          showToast(`Firebase: ${error.message}`);
         }
       );
     }
@@ -733,13 +837,13 @@
     async function persistParada(parada) {
       poisMap[parada.id] = parada;
       saveLocalCache();
-      renderMarkers();
+      refreshUI();
 
-      if (isFirebaseConfigured && db) {
+      if (db) {
         try {
           await set(ref(db, `rooms/${roomCode}/paradas/${parada.id}`), parada);
-        } catch {
-          showToast('Guardado local; se subirá al recuperar red.');
+        } catch (err) {
+          showToast(`Error nube (${err.code || 'red'}): guardado local.`);
         }
       }
     }
@@ -747,26 +851,26 @@
     async function deleteParadaById(id) {
       delete poisMap[id];
       saveLocalCache();
-      renderMarkers();
+      refreshUI();
 
-      if (isFirebaseConfigured && db) {
+      if (db) {
         try {
           await remove(ref(db, `rooms/${roomCode}/paradas/${id}`));
         } catch {
-          showToast('Error de red al eliminar.');
+          showToast('Error de red al eliminar en la nube.');
         }
       }
     }
 
     // =========================================================================
-    // MAPA LEAFLET
+    // MAPA LEAFLET Y LISTADO SINCRONIZADO
     // =========================================================================
     function initMap() {
       map = L.map('map', { zoomControl: false }).setView([FALLBACK_COORDS.lat, FALLBACK_COORDS.lng], 14);
 
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 19,
-        attribution: '&copy; OSM'
+        attribution: '&copy; OpenStreetMap'
       }).addTo(map);
 
       markersLayer = L.layerGroup().addTo(map);
@@ -775,18 +879,17 @@
       map.on('contextmenu', (e) => openCreateSheet(e.latlng.lat, e.latlng.lng));
     }
 
-    function renderMarkers() {
+    function refreshUI() {
+      const list = getFilteredList();
+      document.getElementById('listCountBadge').textContent = list.length;
+      renderMarkers(list);
+      renderListSheet(list);
+    }
+
+    function renderMarkers(list) {
       if (!markersLayer) return;
       markersLayer.clearLayers();
-
-      const fTipo = document.getElementById('tipoFilter').value;
-      const fSentido = document.getElementById('sentidoFilter').value;
-
-      const list = Object.values(poisMap).filter(p => {
-        const matchTipo = fTipo === 'TODOS' || p.tipoParada === fTipo;
-        const matchSentido = fSentido === 'TODOS' || p.sentido === fSentido;
-        return matchTipo && matchSentido;
-      });
+      leafletMarkersById = {};
 
       list.forEach(p => {
         const color = TIPO_COLORS[p.tipoParada] || TIPO_COLORS['Otro'];
@@ -832,6 +935,47 @@
 
         marker.bindPopup(container);
         marker.addTo(markersLayer);
+        leafletMarkersById[p.id] = marker;
+      });
+    }
+
+    function renderListSheet(list) {
+      const container = document.getElementById('poiListContainer');
+      document.getElementById('listSheetCount').textContent = `${list.length} paradas`;
+      container.innerHTML = '';
+
+      if (list.length === 0) {
+        container.innerHTML = `<p style="font-size:13px; color:var(--text-muted); text-align:center; padding:18px 0;">
+          No hay paradas registradas para los filtros actuales.
+        </p>`;
+        return;
+      }
+
+      list.forEach(p => {
+        const item = document.createElement('div');
+        item.className = 'poi-list-item';
+        item.innerHTML = `
+          <div class="poi-list-info">
+            <div class="poi-list-name">${escapeHtml(p.lugar)}</div>
+            <div class="poi-list-sub">${escapeHtml(p.tipoParada)} • KM ${escapeHtml(String(p.km ?? 0))} • ${escapeHtml(p.sentido)}</div>
+            <div class="poi-list-gps">${p.lat}, ${p.lng}</div>
+          </div>
+          <button type="button" class="poi-list-del" title="Eliminar">✕</button>
+        `;
+
+        item.querySelector('.poi-list-info').addEventListener('click', () => {
+          toggleSheet('listSheet', false);
+          map.setView([p.lat, p.lng], 16);
+          const marker = leafletMarkersById[p.id];
+          if (marker) marker.openPopup();
+        });
+
+        item.querySelector('.poi-list-del').addEventListener('click', (e) => {
+          e.stopPropagation();
+          openDeleteSheet(p.id, p.lugar);
+        });
+
+        container.appendChild(item);
       });
     }
 
@@ -880,7 +1024,7 @@
     }
 
     // =========================================================================
-    // BOTTOM SHEETS
+    // BOTTOM SHEETS Y EVENTOS
     // =========================================================================
     function toggleSheet(id, show) {
       document.getElementById(id).classList.toggle('open', show);
@@ -900,11 +1044,14 @@
       toggleSheet('deleteSheet', true);
     }
 
-    // =========================================================================
-    // EVENTOS DE INTERFAZ Y COMPARTIR NATIVO
-    // =========================================================================
-    document.getElementById('tipoFilter').addEventListener('change', renderMarkers);
-    document.getElementById('sentidoFilter').addEventListener('change', renderMarkers);
+    document.getElementById('tipoFilter').addEventListener('change', refreshUI);
+    document.getElementById('sentidoFilter').addEventListener('change', refreshUI);
+
+    document.getElementById('listBtn').addEventListener('click', () => {
+      renderListSheet(getFilteredList());
+      toggleSheet('listSheet', true);
+    });
+    document.getElementById('closeListBtn').addEventListener('click', () => toggleSheet('listSheet', false));
 
     document.getElementById('centerGpsBtn').addEventListener('click', () => {
       if (currentPos) {
@@ -953,8 +1100,8 @@
 
       toggleSheet('createSheet', false);
       await persistParada(newParada);
-      map.setView([coords.lat, coords.lng], map.getZoom());
-      showToast('Parada guardada y sincronizada.');
+      map.setView([coords.lat, coords.lng], 16);
+      showToast('Parada guardada.');
     });
 
     // Gestión de Grupo Compartido
@@ -991,7 +1138,7 @@
       }
     });
 
-    // Exportar / Importar (.JSON y .KML con los 5 campos exactos)
+    // Exportar / Importar
     document.getElementById('toolsBtn').addEventListener('click', () => toggleSheet('toolsSheet', true));
     document.getElementById('closeToolsBtn').addEventListener('click', () => toggleSheet('toolsSheet', false));
 
@@ -1080,12 +1227,12 @@ SENTIDO: ${p.sentido}]]></description>
           });
 
           saveLocalCache();
-          renderMarkers();
-          if (isFirebaseConfigured && db && count > 0) {
+          refreshUI();
+          if (db && count > 0) {
             await update(ref(db), updates);
           }
           toggleSheet('toolsSheet', false);
-          showToast(`${count} paradas importadas y sincronizadas.`);
+          showToast(`${count} paradas importadas.`);
         } catch {
           showToast('Archivo JSON inválido.');
         }

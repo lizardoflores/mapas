@@ -1,4 +1,4 @@
-const CACHE_NAME = 'paradas-ruta-android-v1';
+const CACHE_NAME = 'paradas-ruta-android-v2';
 const ASSETS = [
   './',
   './index.html',
@@ -23,7 +23,7 @@ self.addEventListener('activate', (e) => {
 
 self.addEventListener('fetch', (e) => {
   const url = e.request.url;
-  if (url.includes('firebaseio.com') || url.includes('googleapis.com') || url.includes('tile.openstreetmap.org')) {
+  if (url.includes('firebaseio.com') || url.includes('firebasedatabase.app') || url.includes('googleapis.com') || url.includes('tile.openstreetmap.org')) {
     return;
   }
   e.respondWith(

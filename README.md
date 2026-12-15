@@ -1,69 +1,46 @@
 # Paradas en Ruta - PWA Colaborativa para Android
 
-Aplicación web progresiva (PWA) diseñada exclusivamente para dispositivos móviles Android, con alojamiento gratuito en GitHub Pages y sincronización multiusuario en tiempo real mediante Firebase Realtime Database (Plan Spark gratuito).
+Aplicación web progresiva (PWA) para Android configurada con el proyecto Firebase `mapas-90c5f` y mapa base OpenStreetMap.
 
 ## 1. Contenido del Paquete
-- `index.html`: Interfaz móvil Android, mapa Leaflet/OpenStreetMap, formulario de paradas (`LUGAR`, `TIPO PARADA`, `KM`, `GPS`, `SENTIDO`), sincronización en la nube y exportación `.json` / `.kml`.
+- `index.html`: Aplicación completa con credenciales Firebase integradas, listado interactivo de paradas (`Lista (N)`), filtros por `TIPO PARADA` y `SENTIDO`, sincronización en tiempo real y exportación `.json` / `.kml`.
 - `manifest.json`: Configuración de instalación en pantalla de inicio en modo pantalla completa (`standalone`).
-- `sw.js`: Service Worker para caché de interfaz y funcionamiento offline con respaldo local.
-- `README.md`: Guía de implementación y despliegue.
+- `sw.js`: Service Worker (`v2`) con limpieza automática de caché anterior.
+- `README.md`: Instrucciones de despliegue y verificación.
 
 ---
 
-## 2. Configurar Sincronización Multiusuario (Firebase Spark - $0)
+## 2. Verificación en Firebase Console (Reglas de Realtime Database)
 
-1. Ingrese a https://console.firebase.google.com/ con su cuenta de Google y cree un proyecto nuevo (Plan **Spark**, 100% gratuito).
-2. En el menú lateral izquierdo, vaya a **Compilación > Realtime Database** y presione **Crear base de datos**.
-3. Elija la ubicación más cercana y seleccione **Comenzar en modo de prueba** (habilita lectura y escritura inmediata por código de grupo).
-   - *Nota de seguridad opcional:* En la pestaña **Reglas** de Realtime Database puede restringir el acceso por sala:
-     ```json
-     {
-       "rules": {
-         "rooms": {
-           "$roomId": {
-             ".read": true,
-             ".write": true
-           }
+1. Abra https://console.firebase.google.com/ y seleccione el proyecto **mapas-90c5f**.
+2. Vaya a **Compilación > Realtime Database**.
+3. Verifique que la URL en la cabecera sea `https://mapas-90c5f-default-rtdb.firebaseio.com`.
+4. En la pestaña **Reglas**, asegúrese de que las reglas estén publicadas (botón **Publicar**) con permisos para `rooms`:
+   ```json
+   {
+     "rules": {
+       "rooms": {
+         "$roomId": {
+           ".read": true,
+           ".write": true
          }
        }
      }
-     ```
-4. Vaya a **Configuración del proyecto** (ícono de engranaje arriba a la izquierda) > sección **Tus apps** > ícono Web (`</>`).
-5. Registre la aplicación web y copie el bloque `firebaseConfig`.
-6. Abra `index.html`, ubique las líneas `360–368` y reemplace los valores de `firebaseConfig` con los de su proyecto.
+   }
+   ```
 
 ---
 
-## 3. Despliegue Gratuito en GitHub Pages
+## 3. Actualización en GitHub Pages
 
-1. Cree un repositorio público en GitHub (por ejemplo: `paradas-ruta`).
-2. Suba los archivos `index.html`, `manifest.json` y `sw.js` en la carpeta raíz del repositorio (rama `main`).
-3. Diríjase a **Settings > Pages**.
-4. En **Source**, seleccione **Deploy from a branch**, elija la rama `main`, carpeta `/ (root)` y presione **Save**.
-5. Espere 1 a 2 minutos. Su aplicación quedará publicada en:
-   `https://<su-usuario>.github.io/<nombre-repositorio>/`
+1. Suba y reemplace los archivos `index.html`, `manifest.json` y `sw.js` en la raíz de su repositorio de GitHub (`main`).
+2. Espere 1 minuto a que GitHub Pages complete el despliegue.
 
 ---
 
-## 4. Instalación en Android (Sin Chrome)
+## 4. Limpieza de Caché e Instalación en Android
 
-Abra la URL publicada en el navegador de su dispositivo Android y siga la ruta correspondiente:
-
-- **Brave:** Menú (`⋮`) > **Agregar a la pantalla principal** > **Instalar**.
-- **Microsoft Edge:** Menú (`≡`) > **Agregar al teléfono** > **Instalar**.
-- **Samsung Internet:** Menú (`≡`) > **Agregar página a** > **Pantalla de inicio**.
-- **Firefox:** Menú (`⋮`) > **Instalar**.
-- **Opera / Opera GX:** Menú (`⋮`) > **Pantalla de inicio**.
-
-**Nota para Xiaomi / HyperOS:** Si el ícono no se crea automáticamente en el escritorio, abra **Ajustes > Aplicaciones > [Su navegador] > Otros permisos > Accesos directos en pantalla de inicio** y seleccione **Permitir siempre**.
-
----
-
-## 5. Uso y Compartir Datos entre Usuarios
-
-1. **Crear o unirse a un grupo:** Toque el botón superior derecho de **Grupo (ícono de personas)**, escriba su alias y un **Código de Grupo** (ejemplo: `ruta-sur-2026`) y presione **Aplicar y Conectar**.
-2. **Invitar a otros dispositivos:** Dentro del mismo panel de grupo, presione **Compartir Enlace de Invitación (Android)** para enviarlo por WhatsApp. Al abrir ese enlace, el otro teléfono se conectará automáticamente a la misma sala.
-3. **Registrar paradas:**
-   - Presione **+ Agregar Parada** para usar su ubicación GPS actual, o toque directamente cualquier punto del mapa.
-   - Complete **LUGAR**, **TIPO PARADA**, **KM**, **SENTIDO** (`Norte-Sur` o `Sur-Norte` desde Santiago) y **GPS** (acepta pegar coordenadas directamente desde Google Maps, ej. `-37.628405, -72.115413`).
-4. **Respaldo y Google Earth / Maps:** Desde el menú superior derecho (`⋮`) puede exportar toda la base a `.json` o `.kml` (con metadatos extendidos de KM, Tipo y Sentido) o importar un archivo `.json` previo.
+1. Abra la URL de GitHub Pages en su navegador Android.
+2. Recargue la página **dos veces seguidas** (la primera activa el Service Worker `v2` y elimina la versión anterior; la segunda carga el nuevo `index.html` con Firebase activo).
+3. Verifique que el indicador superior izquierdo muestre el punto verde con `Grupo: ruta-chile`.
+4. Si aún no la instaló como app, abra el menú del navegador y seleccione **Agregar a la pantalla principal / Instalar**.
