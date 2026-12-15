@@ -222,7 +222,7 @@
       box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.22);
       transform: translateY(100%);
       transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
-      max-height: 88dvh;
+      max-height: 90dvh;
       overflow-y: auto;
     }
 
@@ -243,6 +243,21 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+    }
+
+    .section-divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 16px 0;
+    }
+
+    .section-heading {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
     }
 
     .field-row {
@@ -287,14 +302,14 @@
     .btn-group {
       display: flex;
       gap: 10px;
-      margin-top: 14px;
+      margin-top: 12px;
     }
 
     .btn-group.vertical { flex-direction: column; }
 
     .btn {
       flex: 1;
-      min-height: 48px;
+      min-height: 46px;
       border-radius: 12px;
       border: none;
       font-size: 14px;
@@ -307,7 +322,7 @@
     }
 
     .btn-primary { background: var(--primary); color: #ffffff; }
-    .btn-secondary { background: var(--bg-subtle); color: var(--text-main); }
+    .btn-secondary { background: var(--bg-subtle); color: var(--text-main); border: 1px solid var(--border); }
     .btn-danger { background: var(--danger); color: #ffffff; }
 
     /* Listado de Paradas */
@@ -461,25 +476,14 @@
 
       <select id="sentidoFilter" class="pill-select" aria-label="Filtrar sentido">
         <option value="TODOS">Todos los sentidos</option>
-        <option value="Norte-Sur">Norte-Sur (Stgo → Sur)</option>
-        <option value="Sur-Norte">Sur-Norte (Stgo → Norte)</option>
-        <option value="Ambos">Ambos sentidos</option>
+        <option value="Norte-Sur">Norte-Sur</option>
+        <option value="Sur-Norte">Sur-Norte</option>
       </select>
 
-      <button id="roomBtn" class="circle-btn" aria-label="Grupo y Compartir" title="Grupo compartido">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
-          <circle cx="9" cy="7" r="4"></circle>
-          <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
-          <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-        </svg>
-      </button>
-
-      <button id="toolsBtn" class="circle-btn" aria-label="Respaldos" title="Exportar e Importar">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-          <circle cx="12" cy="12" r="1"></circle>
-          <circle cx="12" cy="5" r="1"></circle>
-          <circle cx="12" cy="19" r="1"></circle>
+      <button id="settingsBtn" class="circle-btn" aria-label="Configuración" title="Configuración">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
         </svg>
       </button>
     </div>
@@ -496,7 +500,7 @@
     </div>
   </div>
 
-  <!-- Mapa OpenStreetMap -->
+  <!-- Mapa -->
   <div id="map"></div>
 
   <!-- Controles Inferiores (Uso con una mano) -->
@@ -561,11 +565,10 @@
         </div>
 
         <div class="field">
-          <label for="poiSentido">SENTIDO (Desde Santiago) *</label>
+          <label for="poiSentido">SENTIDO *</label>
           <select id="poiSentido" class="select">
-            <option value="Norte-Sur">Norte-Sur (Santiago → Sur)</option>
-            <option value="Sur-Norte">Sur-Norte (Santiago → Norte)</option>
-            <option value="Ambos">Ambos sentidos</option>
+            <option value="Norte-Sur">Norte-Sur</option>
+            <option value="Sur-Norte">Sur-Norte</option>
           </select>
         </div>
 
@@ -582,43 +585,65 @@
     </div>
   </div>
 
-  <!-- Bottom Sheet: Configuración de Sala Compartida -->
-  <div id="roomSheet" class="sheet-backdrop">
+  <!-- Bottom Sheet Unificado: Configuración (Mapa Base + Ruta/Grupo + Respaldos) -->
+  <div id="settingsSheet" class="sheet-backdrop">
     <div class="bottom-sheet">
       <div class="sheet-handle"></div>
-      <h2 class="sheet-title">Sincronización Multiusuario</h2>
-      <p style="font-size:13px; color:var(--text-muted); margin-bottom:12px;">
-        Todos los usuarios conectados al mismo <strong>Código de Grupo</strong> comparten las paradas en tiempo real.
-      </p>
+      <h2 class="sheet-title">Configuración</h2>
+
+      <!-- Sección 1: Tipo de Mapa Base -->
+      <div class="section-heading">1. Estilo de Mapa Base</div>
+      <div class="field">
+        <label for="mapLayerSelect">Seleccionar proveedor de mapa</label>
+        <select id="mapLayerSelect" class="select">
+          <option value="osm">OpenStreetMap (Estándar)</option>
+          <option value="google_streets">Google Maps (Calles)</option>
+          <option value="google_hybrid">Google Maps (Satélite + Calles)</option>
+          <option value="google_sat">Google Maps (Satélite Puro)</option>
+          <option value="esri_sat">Esri World Imagery (Satélite)</option>
+          <option value="carto_voyager">Carto Voyager (Vial Claro)</option>
+          <option value="carto_dark">Carto Dark (Modo Nocturno)</option>
+          <option value="opentopo">OpenTopoMap (Relieve / Topográfico)</option>
+        </select>
+      </div>
+
+      <hr class="section-divider">
+
+      <!-- Sección 2: Conexión al Grupo / Ruta Compartida -->
+      <div class="section-heading">2. Ruta y Sincronización (Room)</div>
+      <div class="field">
+        <label for="roomSelect">Ruta / Grupo Predeterminado</label>
+        <select id="roomSelect" class="select">
+          <option value="hacia-puerto-montt">Hacia Puerto Montt</option>
+          <option value="hacia-la-serena">Hacia La Serena</option>
+          <option value="__custom__">Otro grupo personalizado...</option>
+        </select>
+      </div>
+
+      <div class="field" id="customRoomField" style="display:none;">
+        <label for="customRoomInput">Código de Grupo Personalizado</label>
+        <input type="text" id="customRoomInput" class="input" placeholder="Ej. ruta-patagonia">
+      </div>
 
       <div class="field">
         <label for="userAliasInput">Tu Nombre / Alias</label>
         <input type="text" id="userAliasInput" class="input" placeholder="Ej. Lizardo">
       </div>
 
-      <div class="field">
-        <label for="roomCodeInput">Código de Grupo (Sala)</label>
-        <input type="text" id="roomCodeInput" class="input" placeholder="Ej. ruta-sur-2026">
-      </div>
-
       <div class="btn-group vertical">
-        <button type="button" id="saveRoomBtn" class="btn btn-primary">Aplicar y Conectar</button>
+        <button type="button" id="saveSettingsBtn" class="btn btn-primary">Guardar y Conectar</button>
         <button type="button" id="shareInviteBtn" class="btn btn-secondary">Compartir Enlace de Invitación (Android)</button>
-        <button type="button" id="closeRoomBtn" class="btn btn-secondary">Cerrar</button>
       </div>
-    </div>
-  </div>
 
-  <!-- Bottom Sheet: Respaldo Local / Exportar -->
-  <div id="toolsSheet" class="sheet-backdrop">
-    <div class="bottom-sheet">
-      <div class="sheet-handle"></div>
-      <h2 class="sheet-title">Exportar e Importar Paradas</h2>
+      <hr class="section-divider">
+
+      <!-- Sección 3: Exportar / Importar Respaldos -->
+      <div class="section-heading">3. Respaldo y Archivos</div>
       <div class="btn-group vertical">
         <button type="button" id="exportJsonBtn" class="btn btn-secondary">Exportar respaldo (.JSON)</button>
         <button type="button" id="exportKmlBtn" class="btn btn-secondary">Exportar para Google Earth / Maps (.KML)</button>
         <button type="button" id="importJsonBtn" class="btn btn-secondary">Importar desde archivo (.JSON)</button>
-        <button type="button" id="closeToolsBtn" class="btn btn-primary">Cerrar</button>
+        <button type="button" id="closeSettingsBtn" class="btn btn-secondary" style="margin-top:6px;">Cerrar</button>
       </div>
       <input type="file" id="importFileInput" accept=".json,application/json" style="display:none;">
     </div>
@@ -659,26 +684,65 @@
       appId: "1:268220101670:web:6e7b6c1cf38dbd18fce2e7"
     };
 
-    const hasValidKeys = Boolean(firebaseConfig.apiKey && firebaseConfig.databaseURL);
-
-    let db = null;
-    let unsubscribeRoom = null;
-    let firebaseInitError = null;
-
-    if (hasValidKeys) {
-      try {
-        const app = initializeApp(firebaseConfig);
-        db = getDatabase(app);
-      } catch (err) {
-        firebaseInitError = err.message || "Error inicializando Firebase";
-      }
-    }
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
 
     // =========================================================================
-    // ESTADO Y CONFIGURACIÓN LOCAL
+    // CAPAS DE MAPA DISPONIBLES (8 opciones gratuitas)
+    // =========================================================================
+    const MAP_LAYERS_CONFIG = {
+      osm: {
+        name: 'OpenStreetMap',
+        url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+        options: { maxZoom: 19, attribution: '&copy; OpenStreetMap' }
+      },
+      google_streets: {
+        name: 'Google Maps Calles',
+        url: 'https://{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}',
+        options: { maxZoom: 20, subdomains: ['mt0', 'mt1', 'mt2', 'mt3'], attribution: '&copy; Google Maps' }
+      },
+      google_hybrid: {
+        name: 'Google Satélite + Calles',
+        url: 'https://{s}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}',
+        options: { maxZoom: 20, subdomains: ['mt0', 'mt1', 'mt2', 'mt3'], attribution: '&copy; Google Maps' }
+      },
+      google_sat: {
+        name: 'Google Satélite Puro',
+        url: 'https://{s}.google.com/vt/lyrs=s&x={x}&y={y}&z={z}',
+        options: { maxZoom: 20, subdomains: ['mt0', 'mt1', 'mt2', 'mt3'], attribution: '&copy; Google Maps' }
+      },
+      esri_sat: {
+        name: 'Esri Satélite',
+        url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+        options: { maxZoom: 19, attribution: '&copy; Esri' }
+      },
+      carto_voyager: {
+        name: 'Carto Voyager',
+        url: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
+        options: { maxZoom: 20, subdomains: 'abcd', attribution: '&copy; OSM &copy; CARTO' }
+      },
+      carto_dark: {
+        name: 'Carto Nocturno',
+        url: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
+        options: { maxZoom: 20, subdomains: 'abcd', attribution: '&copy; OSM &copy; CARTO' }
+      },
+      opentopo: {
+        name: 'OpenTopoMap',
+        url: 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',
+        options: { maxZoom: 17, attribution: '&copy; OpenTopoMap' }
+      }
+    };
+
+    const PRESET_ROOMS = {
+      'hacia-puerto-montt': 'Hacia Puerto Montt',
+      'hacia-la-serena': 'Hacia La Serena'
+    };
+
+    // =========================================================================
+    // ESTADO Y PREFERENCIAS
     // =========================================================================
     const LOCAL_CACHE_PREFIX = 'paradas_ruta_cache_';
-    const PREFS_KEY = 'paradas_ruta_prefs_v1';
+    const PREFS_KEY = 'paradas_ruta_prefs_v2';
     const FALLBACK_COORDS = { lat: -33.495, lng: -70.713 };
 
     const TIPO_COLORS = {
@@ -690,42 +754,43 @@
       'Otro': '#64748b'
     };
 
-    const SENTIDO_LABELS = {
-      'Norte-Sur': 'Norte-Sur (Santiago → Sur)',
-      'Sur-Norte': 'Sur-Norte (Santiago → Norte)',
-      'Ambos': 'Ambos sentidos'
-    };
-
     const urlParams = new URLSearchParams(window.location.search);
     const savedPrefs = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}');
 
-    let roomCode = sanitizeRoomCode(urlParams.get('grupo') || savedPrefs.roomCode || 'ruta-chile');
+    let roomCode = sanitizeRoomCode(urlParams.get('grupo') || savedPrefs.roomCode || 'hacia-puerto-montt');
     let userAlias = savedPrefs.userAlias || 'Lizardo';
+    let activeMapKey = MAP_LAYERS_CONFIG[savedPrefs.activeMapKey] ? savedPrefs.activeMapKey : 'osm';
     savePrefs();
 
     let poisMap = {};
     let leafletMarkersById = {};
     let map = null;
+    let currentTileLayer = null;
     let markersLayer = null;
     let userMarker = null;
     let userCircle = null;
     let currentPos = null;
     let deleteTargetId = null;
+    let unsubscribeRoom = null;
 
     // =========================================================================
     // UTILIDADES
     // =========================================================================
     function sanitizeRoomCode(raw) {
-      return String(raw || 'ruta-chile')
+      return String(raw || 'hacia-puerto-montt')
         .toLowerCase()
         .trim()
         .replace(/[^a-z0-9_-]/g, '-')
         .replace(/-+/g, '-')
-        .slice(0, 40) || 'ruta-chile';
+        .slice(0, 40) || 'hacia-puerto-montt';
+    }
+
+    function getRoomDisplayName(code) {
+      return PRESET_ROOMS[code] || code;
     }
 
     function savePrefs() {
-      localStorage.setItem(PREFS_KEY, JSON.stringify({ roomCode, userAlias }));
+      localStorage.setItem(PREFS_KEY, JSON.stringify({ roomCode, userAlias, activeMapKey }));
     }
 
     function showToast(msg) {
@@ -809,14 +874,9 @@
 
       loadLocalCache();
 
-      if (firebaseInitError || !db) {
-        updateSyncChip('err', 'Error init Firebase');
-        showToast(firebaseInitError || 'Error al iniciar Firebase');
-        return;
-      }
-
       if (unsubscribeRoom) unsubscribeRoom();
-      updateSyncChip('wait', `Conectando: ${roomCode}...`);
+      const labelName = getRoomDisplayName(roomCode);
+      updateSyncChip('wait', `Conectando: ${labelName}...`);
 
       const roomRef = ref(db, `rooms/${roomCode}/paradas`);
       unsubscribeRoom = onValue(
@@ -825,7 +885,7 @@
           poisMap = snapshot.val() || {};
           saveLocalCache();
           refreshUI();
-          updateSyncChip('ok', `Grupo: ${roomCode} (${Object.keys(poisMap).length})`);
+          updateSyncChip('ok', `${labelName} (${Object.keys(poisMap).length})`);
         },
         (error) => {
           updateSyncChip('err', `Error DB: ${error.code || 'Permiso/Red'}`);
@@ -839,12 +899,10 @@
       saveLocalCache();
       refreshUI();
 
-      if (db) {
-        try {
-          await set(ref(db, `rooms/${roomCode}/paradas/${parada.id}`), parada);
-        } catch (err) {
-          showToast(`Error nube (${err.code || 'red'}): guardado local.`);
-        }
+      try {
+        await set(ref(db, `rooms/${roomCode}/paradas/${parada.id}`), parada);
+      } catch (err) {
+        showToast(`Error nube (${err.code || 'red'}): guardado local.`);
       }
     }
 
@@ -853,25 +911,30 @@
       saveLocalCache();
       refreshUI();
 
-      if (db) {
-        try {
-          await remove(ref(db, `rooms/${roomCode}/paradas/${id}`));
-        } catch {
-          showToast('Error de red al eliminar en la nube.');
-        }
+      try {
+        await remove(ref(db, `rooms/${roomCode}/paradas/${id}`));
+      } catch {
+        showToast('Error de red al eliminar en la nube.');
       }
     }
 
     // =========================================================================
-    // MAPA LEAFLET Y LISTADO SINCRONIZADO
+    // MAPA LEAFLET, CAPAS BASE Y LISTADO SINCRONIZADO
     // =========================================================================
+    function setMapBaseLayer(layerKey) {
+      const cfg = MAP_LAYERS_CONFIG[layerKey] || MAP_LAYERS_CONFIG.osm;
+      activeMapKey = layerKey;
+      savePrefs();
+
+      if (currentTileLayer) {
+        map.removeLayer(currentTileLayer);
+      }
+      currentTileLayer = L.tileLayer(cfg.url, cfg.options).addTo(map);
+    }
+
     function initMap() {
       map = L.map('map', { zoomControl: false }).setView([FALLBACK_COORDS.lat, FALLBACK_COORDS.lng], 14);
-
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 19,
-        attribution: '&copy; OpenStreetMap'
-      }).addTo(map);
+      setMapBaseLayer(activeMapKey);
 
       markersLayer = L.layerGroup().addTo(map);
 
@@ -904,7 +967,6 @@
         const gpsString = `${p.lat}, ${p.lng}`;
         const geoUrl = `geo:${p.lat},${p.lng}?q=${p.lat},${p.lng}(${encodeURIComponent(p.lugar)})`;
         const wazeUrl = `https://waze.com/ul?ll=${p.lat},${p.lng}&navigate=yes`;
-        const sentidoTexto = SENTIDO_LABELS[p.sentido] || p.sentido;
 
         const container = document.createElement('div');
         container.className = 'poi-card';
@@ -916,7 +978,7 @@
             <span class="spec-label">KM:</span>
             <span class="spec-val">${escapeHtml(String(p.km ?? 0))}</span>
             <span class="spec-label">SENTIDO:</span>
-            <span class="spec-val">${escapeHtml(sentidoTexto)}</span>
+            <span class="spec-val">${escapeHtml(p.sentido)}</span>
             <span class="spec-label">GPS:</span>
             <span class="spec-val spec-mono">${escapeHtml(gpsString)}</span>
             <span class="spec-label">AUTOR:</span>
@@ -1040,7 +1102,7 @@
     function openDeleteSheet(id, lugar) {
       deleteTargetId = id;
       document.getElementById('deleteMsg').textContent =
-        `¿Eliminar la parada "${lugar}" del grupo "${roomCode}"? Se borrará en todos los dispositivos conectados.`;
+        `¿Eliminar la parada "${lugar}" de "${getRoomDisplayName(roomCode)}"? Se borrará en todos los dispositivos conectados.`;
       toggleSheet('deleteSheet', true);
     }
 
@@ -1104,22 +1166,52 @@
       showToast('Parada guardada.');
     });
 
-    // Gestión de Grupo Compartido
-    document.getElementById('roomBtn').addEventListener('click', () => {
-      document.getElementById('userAliasInput').value = userAlias;
-      document.getElementById('roomCodeInput').value = roomCode;
-      toggleSheet('roomSheet', true);
+    // =========================================================================
+    // CONFIGURACIÓN UNIFICADA (Engranaje)
+    // =========================================================================
+    const roomSelect = document.getElementById('roomSelect');
+    const customRoomField = document.getElementById('customRoomField');
+    const customRoomInput = document.getElementById('customRoomInput');
+    const mapLayerSelect = document.getElementById('mapLayerSelect');
+
+    roomSelect.addEventListener('change', () => {
+      customRoomField.style.display = roomSelect.value === '__custom__' ? 'block' : 'none';
     });
 
-    document.getElementById('closeRoomBtn').addEventListener('click', () => toggleSheet('roomSheet', false));
+    mapLayerSelect.addEventListener('change', () => {
+      setMapBaseLayer(mapLayerSelect.value);
+      showToast(`Mapa: ${MAP_LAYERS_CONFIG[mapLayerSelect.value].name}`);
+    });
 
-    document.getElementById('saveRoomBtn').addEventListener('click', () => {
+    document.getElementById('settingsBtn').addEventListener('click', () => {
+      mapLayerSelect.value = activeMapKey;
+      document.getElementById('userAliasInput').value = userAlias;
+
+      if (PRESET_ROOMS[roomCode]) {
+        roomSelect.value = roomCode;
+        customRoomField.style.display = 'none';
+      } else {
+        roomSelect.value = '__custom__';
+        customRoomField.style.display = 'block';
+        customRoomInput.value = roomCode;
+      }
+
+      toggleSheet('settingsSheet', true);
+    });
+
+    document.getElementById('closeSettingsBtn').addEventListener('click', () => toggleSheet('settingsSheet', false));
+
+    document.getElementById('saveSettingsBtn').addEventListener('click', () => {
       const aliasVal = document.getElementById('userAliasInput').value.trim();
-      const roomVal = document.getElementById('roomCodeInput').value.trim();
       if (aliasVal) userAlias = aliasVal;
-      toggleSheet('roomSheet', false);
-      connectToRoom(roomVal || 'ruta-chile');
-      showToast(`Conectado al grupo: ${roomCode}`);
+
+      const selectedRoom = roomSelect.value === '__custom__'
+        ? customRoomInput.value.trim()
+        : roomSelect.value;
+
+      toggleSheet('settingsSheet', false);
+      connectToRoom(selectedRoom || 'hacia-puerto-montt');
+      showToast(`Conectado a: ${getRoomDisplayName(roomCode)}`);
     });
 
     document.getElementById('shareInviteBtn').addEventListener('click', async () => {
@@ -1128,7 +1220,7 @@
         try {
           await navigator.share({
             title: 'Paradas en Ruta',
-            text: `Únete a nuestro mapa de paradas en ruta (Grupo: ${roomCode}):`,
+            text: `Únete a la ruta "${getRoomDisplayName(roomCode)}":`,
             url: shareUrl
           });
         } catch {}
@@ -1139,9 +1231,6 @@
     });
 
     // Exportar / Importar
-    document.getElementById('toolsBtn').addEventListener('click', () => toggleSheet('toolsSheet', true));
-    document.getElementById('closeToolsBtn').addEventListener('click', () => toggleSheet('toolsSheet', false));
-
     function downloadFile(content, filename, mime) {
       const blob = new Blob([content], { type: mime });
       const url = URL.createObjectURL(blob);
@@ -1158,7 +1247,7 @@
       const list = Object.values(poisMap);
       if (!list.length) return showToast('No hay paradas para exportar.');
       downloadFile(JSON.stringify(list, null, 2), `paradas_${roomCode}.json`, 'application/json');
-      toggleSheet('toolsSheet', false);
+      toggleSheet('settingsSheet', false);
     });
 
     document.getElementById('exportKmlBtn').addEventListener('click', () => {
@@ -1180,9 +1269,9 @@ SENTIDO: ${p.sentido}]]></description>
     </Placemark>`).join('');
 
       const kml = `<?xml version="1.0" encoding="UTF-8"?>
-<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>${escapeHtml(roomCode)}</name>${placemarks}</Document></kml>`;
+<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>${escapeHtml(getRoomDisplayName(roomCode))}</name>${placemarks}</Document></kml>`;
       downloadFile(kml, `paradas_${roomCode}.kml`, 'application/vnd.google-earth.kml+xml');
-      toggleSheet('toolsSheet', false);
+      toggleSheet('settingsSheet', false);
     });
 
     document.getElementById('importJsonBtn').addEventListener('click', () => {
@@ -1208,6 +1297,9 @@ SENTIDO: ${p.sentido}]]></description>
 
             if (lugar && parsedCoords) {
               const id = item.id || generateId();
+              const rawSentido = String(item.sentido || item.SENTIDO || 'Norte-Sur').trim();
+              const sentidoValid = rawSentido === 'Sur-Norte' ? 'Sur-Norte' : 'Norte-Sur';
+
               const obj = {
                 id,
                 lugar: String(lugar).trim(),
@@ -1216,7 +1308,7 @@ SENTIDO: ${p.sentido}]]></description>
                 lat: parsedCoords.lat,
                 lng: parsedCoords.lng,
                 gps: `${parsedCoords.lat}, ${parsedCoords.lng}`,
-                sentido: item.sentido || item.SENTIDO || 'Norte-Sur',
+                sentido: sentidoValid,
                 author: item.author || userAlias,
                 createdAt: item.createdAt || new Date().toISOString()
               };
@@ -1228,10 +1320,10 @@ SENTIDO: ${p.sentido}]]></description>
 
           saveLocalCache();
           refreshUI();
-          if (db && count > 0) {
+          if (count > 0) {
             await update(ref(db), updates);
           }
-          toggleSheet('toolsSheet', false);
+          toggleSheet('settingsSheet', false);
           showToast(`${count} paradas importadas.`);
         } catch {
           showToast('Archivo JSON inválido.');

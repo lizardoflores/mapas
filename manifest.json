@@ -1,7 +1,7 @@
 {
   "name": "Paradas en Ruta",
   "short_name": "Paradas Ruta",
-  "description": "Gestor colaborativo de paradas en ruta (Lugar, Tipo, KM, GPS, Sentido) para Android.",
+  "description": "Gestor colaborativo de paradas en ruta para Android.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
