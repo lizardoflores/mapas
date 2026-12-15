@@ -1,11 +1,9 @@
-# Paradas en Ruta - PWA Colaborativa para Android (v3)
+# Paradas en Ruta - Edición Móvil Nativa (v4)
 
-## Cambios incluidos
-1. **Sentido simplificado:** Opciones exclusivas `Norte-Sur` y `Sur-Norte` en formulario y filtro superior.
-2. **Rutas / Grupos predeterminados:** Lista desplegable con **Hacia Puerto Montt** (`hacia-puerto-montt`) y **Hacia La Serena** (`hacia-la-serena`), manteniendo soporte para códigos personalizados.
-3. **Selector de 8 mapas base:** OpenStreetMap, Google Maps (Calles, Satélite + Calles, Satélite Puro), Esri Satélite, Carto Voyager, Carto Nocturno y OpenTopoMap.
-4. **Menú unificado de Configuración (Engranaje):** Agrupa el selector de mapa base, la selección de ruta/grupo, el enlace de invitación y las herramientas de respaldo `.json` / `.kml`.
-
-## Despliegue
-1. Reemplace `index.html`, `manifest.json` y `sw.js` en su repositorio de GitHub Pages.
-2. En su dispositivo Android, recargue la página **dos veces seguidas** para activar `sw.js` v3.
+## Mejoras funcionales y de experiencia móvil (Android)
+1. **Gestos nativos y navegación Android:** Cierre de paneles inferiores arrastrando hacia abajo (`swipe-to-dismiss`), soporte para el botón/gesto **Atrás** del sistema (`popstate`), bloqueo de recarga accidental (`overscroll-behavior: none`) y vibración háptica (`navigator.vibrate`).
+2. **Tarjeta HUD "Más Cercana" en tiempo real:** Calcula automáticamente la parada filtrada más próxima a tu GPS, mostrando distancia en metros/kilómetros y botones directos de **Waze** y **Google Maps** a un toque.
+3. **Modo Seguimiento GPS y Pantalla Activa (Wake Lock):** Mantiene la cámara centrada en el vehículo hasta que arrastres manualmente el mapa, más un botón superior para evitar que la pantalla se apague durante el viaje.
+4. **Creación precisa por pulsación larga y edición completa:** Mantener presionado el mapa (550 ms) abre el formulario con anillo visual (evitando toques accidentales), autodetección de `Sentido` y opción para editar o compartir paradas existentes.
+5. **Búsqueda y orden dinámico en lista:** Filtro instantáneo por nombre/km y alternancia entre orden por **KM** o **Distancia GPS**, con acceso directo a Waze por ítem.
+6. **Service Worker Network-First (`v4`):** Actualiza `index.html` automáticamente al haber conexión sin requerir recargas dobles.
