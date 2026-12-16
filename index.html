@@ -386,14 +386,45 @@
 
     .sheet-backdrop.open { display: flex; opacity: 1; }
 
-    /* Lista de POIs: 30% horizontal y 55% vertical en esquina inferior izquierda */
+    /* Lista de POIs: 60% horizontal y 70% vertical en esquina inferior izquierda */
     #listSheet {
-      background: rgba(15, 23, 42, 0.15);
+      background: rgba(15, 23, 42, 0.22);
       justify-content: flex-start;
       align-items: flex-end;
     }
 
     #listSheet .bottom-sheet {
+      width: 60vw;
+      max-width: 60vw;
+      height: 70dvh;
+      max-height: 70dvh;
+      padding: 0 12px calc(var(--safe-bottom) + 12px);
+      border-radius: 0 22px 0 0;
+      box-shadow: 8px -8px 28px rgba(15, 23, 42, 0.28);
+    }
+
+    #listSheet .sheet-drag-zone {
+      padding: 10px 0 8px;
+    }
+
+    #listSheet .sheet-handle {
+      width: 38px;
+      height: 4.5px;
+      margin: 0 auto 7px;
+    }
+
+    #listSheet .sheet-title {
+      font-size: 16px;
+      gap: 6px;
+    }
+
+    #listSheet .sheet-close-x {
+      width: 30px;
+      height: 30px;
+      font-size: 14px;
+    }
+
+    .bottom-sheet {
       width: 30vw;
       max-width: 30vw;
       height: 55dvh;
@@ -573,85 +604,85 @@
     .btn-secondary { background: var(--bg-subtle); color: var(--text-main); border: 1px solid var(--border); }
     .btn-danger { background: var(--danger); color: #ffffff; }
 
-    /* Barra superior compacta dentro de la lista de POIs (30% ancho) */
+    /* Barra superior dentro de la lista de POIs (60% ancho) */
     .list-toolbar {
       display: flex;
       flex-direction: column;
-      gap: 4px;
-      margin-bottom: 6px;
+      gap: 6px;
+      margin-bottom: 8px;
       flex-shrink: 0;
     }
 
     .list-toolbar-subrow {
       display: flex;
-      gap: 4px;
+      gap: 6px;
       align-items: center;
     }
 
     .list-tipo-select {
       width: 100%;
       min-width: 0;
-      height: 30px;
-      padding: 0 20px 0 7px;
-      border-radius: 8px;
+      height: 36px;
+      padding: 0 26px 0 10px;
+      border-radius: 10px;
       border: 1.5px solid var(--border);
       background-color: var(--bg-subtle);
       color: var(--text-main);
-      font-size: 11px;
+      font-size: 13px;
       font-weight: 700;
       outline: none;
       appearance: none;
       -webkit-appearance: none;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
       background-repeat: no-repeat;
-      background-position: right 6px center;
+      background-position: right 8px center;
     }
     .list-tipo-select:focus { border-color: var(--primary); }
 
     .list-search {
       flex: 1;
       min-width: 0;
-      height: 28px;
-      padding: 0 6px;
-      border-radius: 8px;
+      height: 36px;
+      padding: 0 10px;
+      border-radius: 10px;
       border: 1.5px solid var(--border);
       background: var(--bg-subtle);
       color: var(--text-main);
-      font-size: 11px;
+      font-size: 13px;
       outline: none;
     }
     .list-search:focus { border-color: var(--primary); }
 
     .sort-toggle-btn {
-      height: 28px;
-      padding: 0 6px;
-      border-radius: 8px;
+      height: 36px;
+      padding: 0 10px;
+      border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--primary-soft);
       color: var(--primary);
-      font-size: 10px;
+      font-size: 12px;
       font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
       flex-shrink: 0;
     }
 
-    /* Listado de Paradas adaptado al ancho del 30% */
+    /* Listado de Paradas adaptado al 60% horizontal con tipografía ampliada */
     .poi-list-container {
       display: flex;
       flex-direction: column;
-      gap: 6px;
-      padding-bottom: 4px;
+      gap: 8px;
+      padding-bottom: 6px;
     }
 
     .poi-list-item {
       background: var(--bg-subtle);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 6px 7px;
+      border-radius: 13px;
+      padding: 10px 11px;
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 5px;
       cursor: pointer;
       transition: transform 0.1s ease;
     }
@@ -666,11 +697,11 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 4px;
-      margin-bottom: 1px;
+      gap: 6px;
+      margin-bottom: 3px;
     }
     .poi-list-name {
-      font-size: 11.5px;
+      font-size: 14.5px;
       font-weight: 800;
       color: var(--text-main);
       white-space: nowrap;
@@ -678,22 +709,22 @@
       text-overflow: ellipsis;
     }
     .poi-dist-tag {
-      font-size: 9.5px;
+      font-size: 11.5px;
       font-weight: 800;
       background: var(--primary-soft);
       color: var(--primary);
-      padding: 1px 4px;
-      border-radius: 5px;
+      padding: 2px 6px;
+      border-radius: 6px;
       flex-shrink: 0;
     }
     .poi-list-bottom-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 4px;
+      gap: 6px;
     }
     .poi-list-sub {
-      font-size: 10px;
+      font-size: 12.5px;
       color: var(--text-muted);
       font-weight: 600;
       white-space: nowrap;
@@ -705,16 +736,16 @@
 
     .poi-item-actions {
       display: flex;
-      gap: 4px;
+      gap: 6px;
       flex-shrink: 0;
     }
 
     .poi-icon-btn {
-      width: 24px;
-      height: 24px;
-      border-radius: 7px;
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
       border: none;
-      font-size: 11px;
+      font-size: 13px;
       font-weight: 800;
       cursor: pointer;
       display: flex;
@@ -980,15 +1011,15 @@
     </button>
   </div>
 
-  <!-- Bottom Sheet: Listado de Paradas (30% horizontal y 55% vertical) -->
+  <!-- Bottom Sheet: Listado de Paradas (60% horizontal y 70% vertical) -->
   <div id="listSheet" class="sheet-backdrop">
     <div class="bottom-sheet">
       <div class="sheet-drag-zone">
         <div class="sheet-handle"></div>
         <div class="sheet-title">
-          <div style="display:flex; align-items:center; gap:4px; min-width:0;">
-            <span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">POIs</span>
-            <span id="listSheetCount" style="font-size:11px; color:var(--text-muted); font-weight:700;"></span>
+          <div style="display:flex; align-items:center; gap:6px; min-width:0;">
+            <span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Paradas en Ruta</span>
+            <span id="listSheetCount" style="font-size:13px; color:var(--text-muted); font-weight:700;"></span>
           </div>
           <button type="button" id="closeListBtn" class="sheet-close-x" aria-label="Cerrar lista">✕</button>
         </div>
@@ -996,17 +1027,17 @@
 
       <div class="list-toolbar">
         <select id="tipoFilter" class="list-tipo-select" aria-label="Filtrar tipo de parada">
-          <option value="TODOS">Todos</option>
-          <option value="Área de descanso">Descanso</option>
-          <option value="Estación de servicio">Servicio</option>
+          <option value="TODOS">Todos los tipos</option>
+          <option value="Área de descanso">Área de descanso</option>
+          <option value="Estación de servicio">Estación de servicio</option>
           <option value="Peaje">Peaje</option>
-          <option value="Restaurante / Comida">Comida</option>
-          <option value="Mirador / Turístico">Mirador</option>
+          <option value="Restaurante / Comida">Restaurante / Comida</option>
+          <option value="Mirador / Turístico">Mirador / Turístico</option>
           <option value="Otro">Otro</option>
         </select>
 
         <div class="list-toolbar-subrow">
-          <input type="search" id="listSearchInput" class="list-search" placeholder="Buscar...">
+          <input type="search" id="listSearchInput" class="list-search" placeholder="Buscar lugar o km...">
           <button type="button" id="sortModeBtn" class="sort-toggle-btn">KM</button>
         </div>
       </div>
@@ -1747,7 +1778,7 @@
       container.innerHTML = '';
 
       if (list.length === 0) {
-        container.innerHTML = `<p style="font-size:11px; color:var(--text-muted); text-align:center; padding:12px 2px;">
+        container.innerHTML = `<p style="font-size:13px; color:var(--text-muted); text-align:center; padding:18px 6px;">
           Sin paradas para este filtro.
         </p>`;
         return;
@@ -1768,10 +1799,10 @@
               ${distBadge}
             </div>
             <div class="poi-list-bottom-row">
-              <div class="poi-list-sub">KM ${escapeHtml(String(p.km ?? 0))}</div>
+              <div class="poi-list-sub">KM ${escapeHtml(String(p.km ?? 0))} • ${escapeHtml(p.tipoParada)}</div>
               <div class="poi-item-actions">
                 <a href="${wazeUrl}" target="_blank" rel="noopener" class="poi-icon-btn poi-btn-waze" title="Ir con Waze" aria-label="Navegar con Waze">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
                     <polygon points="3 11 22 2 13 21 11 13 3 11"></polygon>
                   </svg>
                 </a>
