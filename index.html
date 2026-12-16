@@ -372,133 +372,69 @@
       100% { transform: scale(1.15); opacity: 1; }
     }
 
-    /* Bottom Sheet Modal Android con soporte de arrastre táctil */
-    .sheet-backdrop {
+    /* =========================================================================
+       1. ESTILOS EXCLUSIVOS: LISTA DE SELECCIÓN DE POIs (#listSheet)
+       ========================================================================= */
+    .poi-list-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.55);
+      background: rgba(15, 23, 42, 0.22);
       z-index: 2000;
       display: none;
+      justify-content: flex-start;
       align-items: flex-end;
       opacity: 0;
       transition: opacity 0.22s ease;
     }
 
-    .sheet-backdrop.open { display: flex; opacity: 1; }
+    .poi-list-backdrop.open { display: flex; opacity: 1; }
 
-    /* Lista de POIs: 60% horizontal y 70% vertical en esquina inferior izquierda */
-    #listSheet {
-      background: rgba(15, 23, 42, 0.22);
-      justify-content: flex-start;
-      align-items: flex-end;
-    }
-
-    #listSheet .bottom-sheet {
+    .poi-list-panel {
       width: 60vw;
       max-width: 60vw;
       height: 70dvh;
       max-height: 70dvh;
-      padding: 0 12px calc(var(--safe-bottom) + 12px);
-      border-radius: 0 22px 0 0;
-      box-shadow: 8px -8px 28px rgba(15, 23, 42, 0.28);
-    }
-
-    #listSheet .sheet-drag-zone {
-      padding: 10px 0 8px;
-    }
-
-    #listSheet .sheet-handle {
-      width: 38px;
-      height: 4.5px;
-      margin: 0 auto 7px;
-    }
-
-    #listSheet .sheet-title {
-      font-size: 16px;
-      gap: 6px;
-    }
-
-    #listSheet .sheet-close-x {
-      width: 30px;
-      height: 30px;
-      font-size: 14px;
-    }
-
-    .bottom-sheet {
-      width: 30vw;
-      max-width: 30vw;
-      height: 55dvh;
-      max-height: 55dvh;
-      padding: 0 8px calc(var(--safe-bottom) + 8px);
-      border-radius: 0 20px 0 0;
-      box-shadow: 6px -6px 24px rgba(15, 23, 42, 0.26);
-    }
-
-    #listSheet .sheet-drag-zone {
-      padding: 7px 0 5px;
-    }
-
-    #listSheet .sheet-handle {
-      width: 30px;
-      height: 4px;
-      margin: 0 auto 5px;
-    }
-
-    #listSheet .sheet-title {
-      font-size: 12px;
-      gap: 4px;
-    }
-
-    #listSheet .sheet-close-x {
-      width: 24px;
-      height: 24px;
-      font-size: 11px;
-    }
-
-    .bottom-sheet {
-      width: 100%;
       background: var(--bg-card);
       color: var(--text-main);
-      border-radius: 26px 26px 0 0;
-      padding: 0 20px calc(var(--safe-bottom) + 18px);
-      box-shadow: 0 -10px 35px rgba(0, 0, 0, 0.28);
+      border-radius: 0 22px 0 0;
+      padding: 0 12px calc(var(--safe-bottom) + 12px);
+      box-shadow: 8px -8px 28px rgba(15, 23, 42, 0.28);
       transform: translateY(100%);
       transition: transform 0.26s cubic-bezier(0.2, 0.85, 0.25, 1);
-      max-height: 88dvh;
       display: flex;
       flex-direction: column;
       overscroll-behavior: contain;
     }
 
-    .sheet-backdrop.open .bottom-sheet { transform: translateY(0); }
-    .bottom-sheet.dragging { transition: none !important; }
+    .poi-list-backdrop.open .poi-list-panel { transform: translateY(0); }
+    .poi-list-panel.dragging { transition: none !important; }
 
-    .sheet-drag-zone {
-      padding: 12px 0 8px;
+    .poi-list-drag-zone {
+      padding: 10px 0 8px;
       cursor: grab;
       touch-action: none;
       flex-shrink: 0;
     }
 
-    .sheet-handle {
-      width: 42px;
-      height: 5px;
+    .poi-list-handle {
+      width: 38px;
+      height: 4.5px;
       background: #94a3b8;
       opacity: 0.55;
       border-radius: 99px;
-      margin: 0 auto 10px;
+      margin: 0 auto 7px;
     }
 
-    .sheet-title {
-      font-size: 18px;
+    .poi-list-header {
+      font-size: 16px;
       font-weight: 800;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
     }
 
-    .sheet-close-x {
+    .poi-list-close-btn {
       width: 30px;
       height: 30px;
       border-radius: 50%;
@@ -513,98 +449,15 @@
       cursor: pointer;
       flex-shrink: 0;
     }
-    .sheet-close-x:active { transform: scale(0.9); }
+    .poi-list-close-btn:active { transform: scale(0.9); }
 
-    .sheet-body {
+    .poi-list-body {
       overflow-y: auto;
       overscroll-behavior: contain;
       padding-top: 2px;
       flex: 1;
     }
 
-    .section-divider {
-      border: none;
-      border-top: 1px solid var(--border);
-      margin: 16px 0;
-    }
-
-    .section-heading {
-      font-size: 12px;
-      font-weight: 800;
-      color: var(--primary);
-      margin-bottom: 10px;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-    }
-
-    .field-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .field { margin-bottom: 12px; }
-    .field label {
-      display: block;
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--text-muted);
-      margin-bottom: 4px;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-    }
-
-    .input, .select {
-      width: 100%;
-      padding: 12px;
-      border: 1.5px solid var(--border);
-      border-radius: 14px;
-      font-size: 15px;
-      font-family: inherit;
-      background: var(--bg-subtle);
-      color: var(--text-main);
-    }
-
-    .input:focus, .select:focus {
-      outline: none;
-      border-color: var(--primary);
-      background: var(--bg-card);
-    }
-
-    .input-mono {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 13px;
-    }
-
-    .btn-group {
-      display: flex;
-      gap: 10px;
-      margin-top: 12px;
-    }
-
-    .btn-group.vertical { flex-direction: column; }
-
-    .btn {
-      flex: 1;
-      min-height: 48px;
-      border-radius: 14px;
-      border: none;
-      font-size: 14px;
-      font-weight: 800;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      transition: transform 0.1s ease;
-    }
-    .btn:active { transform: scale(0.97); }
-
-    .btn-primary { background: var(--primary); color: #ffffff; }
-    .btn-secondary { background: var(--bg-subtle); color: var(--text-main); border: 1px solid var(--border); }
-    .btn-danger { background: var(--danger); color: #ffffff; }
-
-    /* Barra superior dentro de la lista de POIs (60% ancho) */
     .list-toolbar {
       display: flex;
       flex-direction: column;
@@ -667,7 +520,6 @@
       flex-shrink: 0;
     }
 
-    /* Listado de Paradas adaptado al 60% horizontal con tipografía ampliada */
     .poi-list-container {
       display: flex;
       flex-direction: column;
@@ -686,13 +538,13 @@
       cursor: pointer;
       transition: transform 0.1s ease;
     }
-
     .poi-list-item:active { transform: scale(0.985); }
 
     .poi-list-info {
       width: 100%;
       min-width: 0;
     }
+
     .poi-list-top {
       display: flex;
       align-items: center;
@@ -700,6 +552,7 @@
       gap: 6px;
       margin-bottom: 3px;
     }
+
     .poi-list-name {
       font-size: 14.5px;
       font-weight: 800;
@@ -708,6 +561,7 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
+
     .poi-dist-tag {
       font-size: 11.5px;
       font-weight: 800;
@@ -717,12 +571,14 @@
       border-radius: 6px;
       flex-shrink: 0;
     }
+
     .poi-list-bottom-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 6px;
     }
+
     .poi-list-sub {
       font-size: 12.5px;
       color: var(--text-muted);
@@ -756,6 +612,386 @@
     .poi-icon-btn:active { transform: scale(0.92); }
     .poi-btn-waze { background: #e0f2fe; color: #0284c7; }
     .poi-btn-del { background: #ffe4e6; color: var(--danger); }
+
+    /* =========================================================================
+       2. ESTILOS EXCLUSIVOS: AGREGAR / EDITAR POI (#createSheet)
+       ========================================================================= */
+    .poi-form-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 2010;
+      display: none;
+      justify-content: center;
+      align-items: flex-end;
+      opacity: 0;
+      transition: opacity 0.22s ease;
+    }
+
+    .poi-form-backdrop.open { display: flex; opacity: 1; }
+
+    .poi-form-panel {
+      width: 100%;
+      max-width: 560px;
+      background: var(--bg-card);
+      color: var(--text-main);
+      border-radius: 26px 26px 0 0;
+      padding: 0 20px calc(var(--safe-bottom) + 18px);
+      box-shadow: 0 -10px 35px rgba(0, 0, 0, 0.28);
+      transform: translateY(100%);
+      transition: transform 0.26s cubic-bezier(0.2, 0.85, 0.25, 1);
+      max-height: 88dvh;
+      display: flex;
+      flex-direction: column;
+      overscroll-behavior: contain;
+    }
+
+    .poi-form-backdrop.open .poi-form-panel { transform: translateY(0); }
+    .poi-form-panel.dragging { transition: none !important; }
+
+    .poi-form-drag-zone {
+      padding: 12px 0 8px;
+      cursor: grab;
+      touch-action: none;
+      flex-shrink: 0;
+    }
+
+    .poi-form-handle {
+      width: 42px;
+      height: 5px;
+      background: #94a3b8;
+      opacity: 0.55;
+      border-radius: 99px;
+      margin: 0 auto 10px;
+    }
+
+    .poi-form-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .poi-form-body {
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding-top: 4px;
+      flex: 1;
+    }
+
+    .poi-form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .poi-form-field { margin-bottom: 12px; }
+    .poi-form-field label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .poi-form-input,
+    .poi-form-select {
+      width: 100%;
+      padding: 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      font-size: 15px;
+      font-family: inherit;
+      background: var(--bg-subtle);
+      color: var(--text-main);
+    }
+
+    .poi-form-input:focus,
+    .poi-form-select:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: var(--bg-card);
+    }
+
+    .poi-form-input-mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+    }
+
+    .poi-form-gps-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .poi-form-gps-btn {
+      flex: 0 0 auto;
+      min-height: 48px;
+      padding: 0 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .poi-form-gps-btn:active { transform: scale(0.97); }
+
+    .poi-form-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .poi-form-btn {
+      flex: 1;
+      min-height: 48px;
+      border-radius: 14px;
+      border: none;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.1s ease;
+    }
+    .poi-form-btn:active { transform: scale(0.97); }
+    .poi-form-btn-primary { background: var(--primary); color: #ffffff; }
+    .poi-form-btn-secondary { background: var(--bg-subtle); color: var(--text-main); border: 1px solid var(--border); }
+
+    /* =========================================================================
+       3. ESTILOS EXCLUSIVOS: CONFIGURACIÓN (#settingsSheet)
+       ========================================================================= */
+    .cfg-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 2020;
+      display: none;
+      justify-content: center;
+      align-items: flex-end;
+      opacity: 0;
+      transition: opacity 0.22s ease;
+    }
+
+    .cfg-backdrop.open { display: flex; opacity: 1; }
+
+    .cfg-panel {
+      width: 100%;
+      max-width: 560px;
+      background: var(--bg-card);
+      color: var(--text-main);
+      border-radius: 26px 26px 0 0;
+      padding: 0 20px calc(var(--safe-bottom) + 18px);
+      box-shadow: 0 -10px 35px rgba(0, 0, 0, 0.28);
+      transform: translateY(100%);
+      transition: transform 0.26s cubic-bezier(0.2, 0.85, 0.25, 1);
+      max-height: 88dvh;
+      display: flex;
+      flex-direction: column;
+      overscroll-behavior: contain;
+    }
+
+    .cfg-backdrop.open .cfg-panel { transform: translateY(0); }
+    .cfg-panel.dragging { transition: none !important; }
+
+    .cfg-drag-zone {
+      padding: 12px 0 8px;
+      cursor: grab;
+      touch-action: none;
+      flex-shrink: 0;
+    }
+
+    .cfg-handle {
+      width: 42px;
+      height: 5px;
+      background: #94a3b8;
+      opacity: 0.55;
+      border-radius: 99px;
+      margin: 0 auto 10px;
+    }
+
+    .cfg-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .cfg-body {
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding-top: 4px;
+      flex: 1;
+    }
+
+    .cfg-divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 16px 0;
+    }
+
+    .cfg-section-heading {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .cfg-field { margin-bottom: 12px; }
+    .cfg-field label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .cfg-input,
+    .cfg-select {
+      width: 100%;
+      padding: 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      font-size: 15px;
+      font-family: inherit;
+      background: var(--bg-subtle);
+      color: var(--text-main);
+    }
+
+    .cfg-input:focus,
+    .cfg-select:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: var(--bg-card);
+    }
+
+    .cfg-btn-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .cfg-btn {
+      width: 100%;
+      min-height: 48px;
+      border-radius: 14px;
+      border: none;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.1s ease;
+    }
+    .cfg-btn:active { transform: scale(0.97); }
+    .cfg-btn-primary { background: var(--primary); color: #ffffff; }
+    .cfg-btn-secondary { background: var(--bg-subtle); color: var(--text-main); border: 1px solid var(--border); }
+
+    /* =========================================================================
+       4. ESTILOS EXCLUSIVOS: CONFIRMAR ELIMINACIÓN (#deleteSheet)
+       ========================================================================= */
+    .del-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 2030;
+      display: none;
+      justify-content: center;
+      align-items: flex-end;
+      opacity: 0;
+      transition: opacity 0.22s ease;
+    }
+
+    .del-modal-backdrop.open { display: flex; opacity: 1; }
+
+    .del-modal-panel {
+      width: 100%;
+      max-width: 560px;
+      background: var(--bg-card);
+      color: var(--text-main);
+      border-radius: 26px 26px 0 0;
+      padding: 0 20px calc(var(--safe-bottom) + 18px);
+      box-shadow: 0 -10px 35px rgba(0, 0, 0, 0.28);
+      transform: translateY(100%);
+      transition: transform 0.26s cubic-bezier(0.2, 0.85, 0.25, 1);
+      max-height: 60dvh;
+      display: flex;
+      flex-direction: column;
+      overscroll-behavior: contain;
+    }
+
+    .del-modal-backdrop.open .del-modal-panel { transform: translateY(0); }
+    .del-modal-panel.dragging { transition: none !important; }
+
+    .del-modal-drag-zone {
+      padding: 12px 0 8px;
+      cursor: grab;
+      touch-action: none;
+      flex-shrink: 0;
+    }
+
+    .del-modal-handle {
+      width: 42px;
+      height: 5px;
+      background: #94a3b8;
+      opacity: 0.55;
+      border-radius: 99px;
+      margin: 0 auto 10px;
+    }
+
+    .del-modal-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .del-modal-body {
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding-top: 4px;
+      flex: 1;
+    }
+
+    .del-modal-text {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+      line-height: 1.45;
+    }
+
+    .del-modal-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .del-modal-btn {
+      flex: 1;
+      min-height: 48px;
+      border-radius: 14px;
+      border: none;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.1s ease;
+    }
+    .del-modal-btn:active { transform: scale(0.97); }
+    .del-modal-btn-secondary { background: var(--bg-subtle); color: var(--text-main); border: 1px solid var(--border); }
+    .del-modal-btn-danger { background: var(--danger); color: #ffffff; }
 
     /* Popup de marcador Leaflet */
     .leaflet-popup-content-wrapper {
@@ -1011,17 +1247,17 @@
     </button>
   </div>
 
-  <!-- Bottom Sheet: Listado de Paradas (60% horizontal y 70% vertical) -->
-  <div id="listSheet" class="sheet-backdrop">
-    <div class="bottom-sheet">
-      <div class="sheet-drag-zone">
-        <div class="sheet-handle"></div>
-        <div class="sheet-title">
+  <!-- 1. Modal Exclusivo: Listado de Paradas (60% horizontal x 70% vertical) -->
+  <div id="listSheet" class="poi-list-backdrop" data-modal-backdrop>
+    <div class="poi-list-panel" data-modal-panel>
+      <div class="poi-list-drag-zone" data-modal-drag>
+        <div class="poi-list-handle"></div>
+        <div class="poi-list-header">
           <div style="display:flex; align-items:center; gap:6px; min-width:0;">
             <span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Paradas en Ruta</span>
             <span id="listSheetCount" style="font-size:13px; color:var(--text-muted); font-weight:700;"></span>
           </div>
-          <button type="button" id="closeListBtn" class="sheet-close-x" aria-label="Cerrar lista">✕</button>
+          <button type="button" id="closeListBtn" class="poi-list-close-btn" aria-label="Cerrar lista">✕</button>
         </div>
       </div>
 
@@ -1042,33 +1278,33 @@
         </div>
       </div>
 
-      <div class="sheet-body">
+      <div class="poi-list-body">
         <div id="poiListContainer" class="poi-list-container"></div>
       </div>
     </div>
   </div>
 
-  <!-- Bottom Sheet: Crear / Editar Parada -->
-  <div id="createSheet" class="sheet-backdrop">
-    <div class="bottom-sheet">
-      <div class="sheet-drag-zone">
-        <div class="sheet-handle"></div>
-        <h2 id="createSheetTitle" class="sheet-title">Nueva Parada en Ruta</h2>
+  <!-- 2. Modal Exclusivo: Crear / Editar Parada -->
+  <div id="createSheet" class="poi-form-backdrop" data-modal-backdrop>
+    <div class="poi-form-panel" data-modal-panel>
+      <div class="poi-form-drag-zone" data-modal-drag>
+        <div class="poi-form-handle"></div>
+        <h2 id="createSheetTitle" class="poi-form-title">Nueva Parada en Ruta</h2>
       </div>
 
-      <div class="sheet-body">
+      <div class="poi-form-body">
         <form id="poiForm">
           <input type="hidden" id="poiEditId" value="">
 
-          <div class="field">
+          <div class="poi-form-field">
             <label for="poiLugar">LUGAR *</label>
-            <input type="text" id="poiLugar" class="input" required placeholder="Ej. Pronto Copec Pichidangui">
+            <input type="text" id="poiLugar" class="poi-form-input" required placeholder="Ej. Pronto Copec Pichidangui">
           </div>
 
-          <div class="field-row">
-            <div class="field">
+          <div class="poi-form-row">
+            <div class="poi-form-field">
               <label for="poiTipo">TIPO PARADA *</label>
-              <select id="poiTipo" class="select">
+              <select id="poiTipo" class="poi-form-select">
                 <option value="Área de descanso">Área de descanso</option>
                 <option value="Estación de servicio">Estación de servicio</option>
                 <option value="Peaje">Peaje</option>
@@ -1078,50 +1314,50 @@
               </select>
             </div>
 
-            <div class="field">
+            <div class="poi-form-field">
               <label for="poiKm">KM *</label>
-              <input type="number" id="poiKm" class="input" step="any" min="0" value="0" required placeholder="Ej. 195">
+              <input type="number" id="poiKm" class="poi-form-input" step="any" min="0" value="0" required placeholder="Ej. 195">
             </div>
           </div>
 
-          <div class="field">
+          <div class="poi-form-field">
             <label for="poiSentido">SENTIDO *</label>
-            <select id="poiSentido" class="select">
+            <select id="poiSentido" class="poi-form-select">
               <option value="Norte-Sur">Norte-Sur</option>
               <option value="Sur-Norte">Sur-Norte</option>
             </select>
           </div>
 
-          <div class="field">
+          <div class="poi-form-field">
             <label for="poiGpsInput">GPS (Latitud, Longitud) *</label>
-            <div style="display:flex; gap:8px;">
-              <input type="text" id="poiGpsInput" class="input input-mono" required placeholder="-32.1332, -71.5036">
-              <button type="button" id="useMyGpsFieldBtn" class="btn btn-secondary" style="flex:0 0 auto; padding:0 12px; font-size:12px;">Mi GPS</button>
+            <div class="poi-form-gps-row">
+              <input type="text" id="poiGpsInput" class="poi-form-input poi-form-input-mono" required placeholder="-32.1332, -71.5036">
+              <button type="button" id="useMyGpsFieldBtn" class="poi-form-gps-btn">Mi GPS</button>
             </div>
           </div>
 
-          <div class="btn-group">
-            <button type="button" id="cancelCreateBtn" class="btn btn-secondary">Cancelar</button>
-            <button type="submit" id="savePoiSubmitBtn" class="btn btn-primary">Guardar Parada</button>
+          <div class="poi-form-actions">
+            <button type="button" id="cancelCreateBtn" class="poi-form-btn poi-form-btn-secondary">Cancelar</button>
+            <button type="submit" id="savePoiSubmitBtn" class="poi-form-btn poi-form-btn-primary">Guardar Parada</button>
           </div>
         </form>
       </div>
     </div>
   </div>
 
-  <!-- Bottom Sheet Unificado: Configuración -->
-  <div id="settingsSheet" class="sheet-backdrop">
-    <div class="bottom-sheet">
-      <div class="sheet-drag-zone">
-        <div class="sheet-handle"></div>
-        <h2 class="sheet-title">Configuración</h2>
+  <!-- 3. Modal Exclusivo: Configuración -->
+  <div id="settingsSheet" class="cfg-backdrop" data-modal-backdrop>
+    <div class="cfg-panel" data-modal-panel>
+      <div class="cfg-drag-zone" data-modal-drag>
+        <div class="cfg-handle"></div>
+        <h2 class="cfg-title">Configuración</h2>
       </div>
 
-      <div class="sheet-body">
-        <div class="section-heading">1. Estilo de Mapa Base</div>
-        <div class="field">
+      <div class="cfg-body">
+        <div class="cfg-section-heading">1. Estilo de Mapa Base</div>
+        <div class="cfg-field">
           <label for="mapLayerSelect">Seleccionar proveedor de mapa</label>
-          <select id="mapLayerSelect" class="select">
+          <select id="mapLayerSelect" class="cfg-select">
             <option value="google_streets">Google Maps (Roads / Calles)</option>
             <option value="google_hybrid">Google Maps (Satélite + Calles)</option>
             <option value="google_sat">Google Maps (Satélite Puro)</option>
@@ -1133,59 +1369,59 @@
           </select>
         </div>
 
-        <hr class="section-divider">
+        <hr class="cfg-divider">
 
-        <div class="section-heading">2. Ruta y Sincronización (Room)</div>
-        <div class="field">
+        <div class="cfg-section-heading">2. Ruta y Sincronización (Room)</div>
+        <div class="cfg-field">
           <label for="roomSelect">Ruta / Grupo Predeterminado</label>
-          <select id="roomSelect" class="select">
+          <select id="roomSelect" class="cfg-select">
             <option value="hacia-puerto-montt">Hacia Puerto Montt</option>
             <option value="hacia-la-serena">Hacia La Serena</option>
             <option value="__custom__">Otro grupo personalizado...</option>
           </select>
         </div>
 
-        <div class="field" id="customRoomField" style="display:none;">
+        <div class="cfg-field" id="customRoomField" style="display:none;">
           <label for="customRoomInput">Código de Grupo Personalizado</label>
-          <input type="text" id="customRoomInput" class="input" placeholder="Ej. ruta-patagonia">
+          <input type="text" id="customRoomInput" class="cfg-input" placeholder="Ej. ruta-patagonia">
         </div>
 
-        <div class="field">
+        <div class="cfg-field">
           <label for="userAliasInput">Tu Nombre / Alias</label>
-          <input type="text" id="userAliasInput" class="input" placeholder="Ej. Lizardo">
+          <input type="text" id="userAliasInput" class="cfg-input" placeholder="Ej. Lizardo">
         </div>
 
-        <div class="btn-group vertical">
-          <button type="button" id="saveSettingsBtn" class="btn btn-primary">Guardar y Conectar</button>
-          <button type="button" id="shareInviteBtn" class="btn btn-secondary">Compartir Enlace de Invitación</button>
+        <div class="cfg-btn-group">
+          <button type="button" id="saveSettingsBtn" class="cfg-btn cfg-btn-primary">Guardar y Conectar</button>
+          <button type="button" id="shareInviteBtn" class="cfg-btn cfg-btn-secondary">Compartir Enlace de Invitación</button>
         </div>
 
-        <hr class="section-divider">
+        <hr class="cfg-divider">
 
-        <div class="section-heading">3. Respaldo y Archivos</div>
-        <div class="btn-group vertical">
-          <button type="button" id="exportJsonBtn" class="btn btn-secondary">Exportar respaldo (.JSON)</button>
-          <button type="button" id="exportKmlBtn" class="btn btn-secondary">Exportar para Google Earth / Maps (.KML)</button>
-          <button type="button" id="importJsonBtn" class="btn btn-secondary">Importar desde archivo (.JSON)</button>
-          <button type="button" id="closeSettingsBtn" class="btn btn-secondary" style="margin-top:6px;">Cerrar</button>
+        <div class="cfg-section-heading">3. Respaldo y Archivos</div>
+        <div class="cfg-btn-group">
+          <button type="button" id="exportJsonBtn" class="cfg-btn cfg-btn-secondary">Exportar respaldo (.JSON)</button>
+          <button type="button" id="exportKmlBtn" class="cfg-btn cfg-btn-secondary">Exportar para Google Earth / Maps (.KML)</button>
+          <button type="button" id="importJsonBtn" class="cfg-btn cfg-btn-secondary">Importar desde archivo (.JSON)</button>
+          <button type="button" id="closeSettingsBtn" class="cfg-btn cfg-btn-secondary" style="margin-top:6px;">Cerrar</button>
         </div>
         <input type="file" id="importFileInput" accept=".json,application/json" style="display:none;">
       </div>
     </div>
   </div>
 
-  <!-- Bottom Sheet: Confirmar Eliminación -->
-  <div id="deleteSheet" class="sheet-backdrop">
-    <div class="bottom-sheet">
-      <div class="sheet-drag-zone">
-        <div class="sheet-handle"></div>
-        <h2 class="sheet-title">Eliminar Parada</h2>
+  <!-- 4. Modal Exclusivo: Confirmar Eliminación -->
+  <div id="deleteSheet" class="del-modal-backdrop" data-modal-backdrop>
+    <div class="del-modal-panel" data-modal-panel>
+      <div class="del-modal-drag-zone" data-modal-drag>
+        <div class="del-modal-handle"></div>
+        <h2 class="del-modal-title">Eliminar Parada</h2>
       </div>
-      <div class="sheet-body">
-        <p id="deleteMsg" style="font-size:14px; color:var(--text-muted); margin-bottom:14px; line-height:1.45;"></p>
-        <div class="btn-group">
-          <button type="button" id="cancelDeleteBtn" class="btn btn-secondary">Cancelar</button>
-          <button type="button" id="confirmDeleteBtn" class="btn btn-danger">Eliminar para todos</button>
+      <div class="del-modal-body">
+        <p id="deleteMsg" class="del-modal-text"></p>
+        <div class="del-modal-actions">
+          <button type="button" id="cancelDeleteBtn" class="del-modal-btn del-modal-btn-secondary">Cancelar</button>
+          <button type="button" id="confirmDeleteBtn" class="del-modal-btn del-modal-btn-danger">Eliminar para todos</button>
         </div>
       </div>
     </div>
@@ -1903,9 +2139,9 @@
     }
 
     function closeAllSheets(fromHistory = false) {
-      document.querySelectorAll('.sheet-backdrop.open').forEach(el => {
+      document.querySelectorAll('[data-modal-backdrop].open').forEach(el => {
         el.classList.remove('open');
-        const sheet = el.querySelector('.bottom-sheet');
+        const sheet = el.querySelector('[data-modal-panel]');
         if (sheet) sheet.style.transform = '';
       });
       if (activeSheetId && !fromHistory && window.history.state?.sheet) {
@@ -1922,13 +2158,13 @@
       }
     });
 
-    document.querySelectorAll('.sheet-backdrop').forEach(backdrop => {
+    document.querySelectorAll('[data-modal-backdrop]').forEach(backdrop => {
       backdrop.addEventListener('click', (e) => {
         if (e.target === backdrop) closeAllSheets();
       });
 
-      const sheet = backdrop.querySelector('.bottom-sheet');
-      const dragZone = backdrop.querySelector('.sheet-drag-zone');
+      const sheet = backdrop.querySelector('[data-modal-panel]');
+      const dragZone = backdrop.querySelector('[data-modal-drag]');
       if (!sheet || !dragZone) return;
 
       let startY = 0;
