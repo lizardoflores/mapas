@@ -1,4 +1,4 @@
-const CACHE_NAME = 'paradas-ruta-android-v4';
+const CACHE_NAME = 'paradas-ruta-android-v6';
 const ASSETS = [
   './',
   './index.html',
@@ -36,7 +36,7 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  // Estrategia Network-First para documentos HTML (actualización inmediata sin doble recarga)
+  // Estrategia Network-First para documentos HTML
   if (e.request.mode === 'navigate' || url.endsWith('.html')) {
     e.respondWith(
       fetch(e.request)

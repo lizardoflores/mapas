@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <meta id="themeColorMeta" name="theme-color" content="#0f172a">
+  <meta id="themeColorMeta" name="theme-color" content="#2563eb">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -73,7 +73,7 @@
       touch-action: none;
     }
 
-    /* Barra superior flotante estilo Android Material */
+    /* Cabecera Flotante Android: Pila derecha con Botones + Room + GPS + Sentido */
     .header-dock {
       position: fixed;
       top: calc(var(--safe-top) + 8px);
@@ -81,37 +81,25 @@
       right: 12px;
       z-index: 1000;
       display: flex;
-      flex-direction: column;
-      gap: 8px;
+      justify-content: flex-end;
+      align-items: flex-start;
       pointer-events: none;
     }
 
-    .header-row {
+    .header-right-stack {
       display: flex;
+      flex-direction: column;
+      align-items: flex-end;
       gap: 6px;
+      pointer-events: none;
+    }
+
+    .header-actions-row {
+      display: flex;
       align-items: center;
+      gap: 8px;
       pointer-events: auto;
     }
-
-    .pill-select {
-      flex: 1;
-      min-width: 0;
-      height: 44px;
-      padding: 0 12px;
-      background: var(--bg-card-glass);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      box-shadow: var(--shadow-md);
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--text-main);
-      outline: none;
-      transition: transform 0.12s ease, border-color 0.15s ease;
-    }
-
-    .pill-select:focus { border-color: var(--primary); }
 
     .circle-btn {
       width: 44px;
@@ -138,34 +126,53 @@
       border-color: var(--primary);
     }
 
-    /* Píldoras de estado */
-    .status-strip {
-      display: flex;
-      gap: 6px;
-      align-items: center;
-      overflow-x: auto;
-      scrollbar-width: none;
-      pointer-events: auto;
-    }
-    .status-strip::-webkit-scrollbar { display: none; }
-
     .status-chip {
       display: inline-flex;
       align-items: center;
       gap: 6px;
       background: var(--bg-card-glass);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      padding: 5px 10px;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      padding: 6px 11px;
       border-radius: 99px;
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 700;
       color: var(--text-main);
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+      box-shadow: var(--shadow-md);
       border: 1px solid var(--border);
       white-space: nowrap;
-      flex-shrink: 0;
+      pointer-events: auto;
     }
+
+    .room-chip-btn {
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+    .room-chip-btn:active { transform: scale(0.95); }
+
+    .sentido-pill-select {
+      height: 34px;
+      padding: 0 28px 0 11px;
+      background-color: var(--bg-card-glass);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: 99px;
+      box-shadow: var(--shadow-md);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-main);
+      outline: none;
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      cursor: pointer;
+      pointer-events: auto;
+    }
+
+    .sentido-pill-select:focus { border-color: var(--primary); }
 
     .dot {
       width: 8px;
@@ -268,7 +275,7 @@
     .hud-waze { background: #0284c7; color: #ffffff !important; }
     .hud-maps { background: var(--primary); color: #ffffff !important; }
 
-    /* Barra de navegación / acción inferior estilo Android */
+    /* Barra de acción inferior estilo Android */
     .bottom-dock {
       position: fixed;
       bottom: calc(var(--safe-bottom) + 10px);
@@ -282,7 +289,12 @@
       pointer-events: none;
     }
 
-    .bottom-dock > * { pointer-events: auto; }
+    .bottom-left-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: auto;
+    }
 
     .fab-secondary {
       height: 54px;
@@ -317,25 +329,28 @@
 
     .fab-secondary:active { transform: scale(0.93); }
 
-    .fab-add {
-      flex: 1;
+    /* Botón circular (+) para agregar POI al lado derecho de la pantalla */
+    .fab-add-circle {
+      width: 54px;
       height: 54px;
-      border-radius: 27px;
+      border-radius: 50%;
       background: var(--primary);
       color: #ffffff;
       border: none;
-      box-shadow: 0 8px 22px rgba(37, 99, 235, 0.42);
-      font-size: 15px;
-      font-weight: 800;
+      box-shadow: 0 8px 22px rgba(37, 99, 235, 0.45);
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
       cursor: pointer;
+      flex-shrink: 0;
+      pointer-events: auto;
       transition: transform 0.12s ease, background 0.15s ease;
     }
 
-    .fab-add:active { background: var(--primary-dark); transform: scale(0.95); }
+    .fab-add-circle:active {
+      background: var(--primary-dark);
+      transform: scale(0.91);
+    }
 
     /* Indicador visual de pulsación larga en mapa */
     .longpress-ring {
@@ -370,6 +385,44 @@
     }
 
     .sheet-backdrop.open { display: flex; opacity: 1; }
+
+    /* Lista de POIs: 30% horizontal y 55% vertical en esquina inferior izquierda */
+    #listSheet {
+      background: rgba(15, 23, 42, 0.15);
+      justify-content: flex-start;
+      align-items: flex-end;
+    }
+
+    #listSheet .bottom-sheet {
+      width: 30vw;
+      max-width: 30vw;
+      height: 55dvh;
+      max-height: 55dvh;
+      padding: 0 8px calc(var(--safe-bottom) + 8px);
+      border-radius: 0 20px 0 0;
+      box-shadow: 6px -6px 24px rgba(15, 23, 42, 0.26);
+    }
+
+    #listSheet .sheet-drag-zone {
+      padding: 7px 0 5px;
+    }
+
+    #listSheet .sheet-handle {
+      width: 30px;
+      height: 4px;
+      margin: 0 auto 5px;
+    }
+
+    #listSheet .sheet-title {
+      font-size: 12px;
+      gap: 4px;
+    }
+
+    #listSheet .sheet-close-x {
+      width: 24px;
+      height: 24px;
+      font-size: 11px;
+    }
 
     .bottom-sheet {
       width: 100%;
@@ -414,10 +467,27 @@
       gap: 8px;
     }
 
+    .sheet-close-x {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      font-size: 14px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .sheet-close-x:active { transform: scale(0.9); }
+
     .sheet-body {
       overflow-y: auto;
       overscroll-behavior: contain;
-      padding-top: 4px;
+      padding-top: 2px;
       flex: 1;
     }
 
@@ -503,72 +573,104 @@
     .btn-secondary { background: var(--bg-subtle); color: var(--text-main); border: 1px solid var(--border); }
     .btn-danger { background: var(--danger); color: #ffffff; }
 
-    /* Controles de búsqueda y orden dentro del listado */
+    /* Barra superior compacta dentro de la lista de POIs (30% ancho) */
     .list-toolbar {
       display: flex;
-      gap: 8px;
-      margin-bottom: 12px;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 6px;
+      flex-shrink: 0;
     }
+
+    .list-toolbar-subrow {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+    }
+
+    .list-tipo-select {
+      width: 100%;
+      min-width: 0;
+      height: 30px;
+      padding: 0 20px 0 7px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background-color: var(--bg-subtle);
+      color: var(--text-main);
+      font-size: 11px;
+      font-weight: 700;
+      outline: none;
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 6px center;
+    }
+    .list-tipo-select:focus { border-color: var(--primary); }
 
     .list-search {
       flex: 1;
-      height: 42px;
-      padding: 0 12px;
-      border-radius: 12px;
+      min-width: 0;
+      height: 28px;
+      padding: 0 6px;
+      border-radius: 8px;
       border: 1.5px solid var(--border);
       background: var(--bg-subtle);
       color: var(--text-main);
-      font-size: 14px;
+      font-size: 11px;
       outline: none;
     }
     .list-search:focus { border-color: var(--primary); }
 
     .sort-toggle-btn {
-      height: 42px;
-      padding: 0 12px;
-      border-radius: 12px;
+      height: 28px;
+      padding: 0 6px;
+      border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--primary-soft);
       color: var(--primary);
-      font-size: 12px;
+      font-size: 10px;
       font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
       flex-shrink: 0;
     }
 
-    /* Listado de Paradas */
+    /* Listado de Paradas adaptado al ancho del 30% */
     .poi-list-container {
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      margin-bottom: 12px;
+      gap: 6px;
+      padding-bottom: 4px;
     }
 
     .poi-list-item {
       background: var(--bg-subtle);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 12px;
+      border-radius: 10px;
+      padding: 6px 7px;
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
+      flex-direction: column;
+      gap: 4px;
       cursor: pointer;
       transition: transform 0.1s ease;
     }
 
     .poi-list-item:active { transform: scale(0.985); }
 
-    .poi-list-info { flex: 1; min-width: 0; }
+    .poi-list-info {
+      width: 100%;
+      min-width: 0;
+    }
     .poi-list-top {
       display: flex;
       align-items: center;
-      gap: 6px;
-      margin-bottom: 4px;
+      justify-content: space-between;
+      gap: 4px;
+      margin-bottom: 1px;
     }
     .poi-list-name {
-      font-size: 15px;
+      font-size: 11.5px;
       font-weight: 800;
       color: var(--text-main);
       white-space: nowrap;
@@ -576,38 +678,43 @@
       text-overflow: ellipsis;
     }
     .poi-dist-tag {
-      font-size: 11px;
+      font-size: 9.5px;
       font-weight: 800;
       background: var(--primary-soft);
       color: var(--primary);
-      padding: 2px 7px;
-      border-radius: 6px;
+      padding: 1px 4px;
+      border-radius: 5px;
       flex-shrink: 0;
     }
+    .poi-list-bottom-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
     .poi-list-sub {
-      font-size: 12px;
+      font-size: 10px;
       color: var(--text-muted);
       font-weight: 600;
-    }
-    .poi-list-gps {
-      font-family: ui-monospace, monospace;
-      font-size: 11px;
-      color: var(--text-muted);
-      margin-top: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1;
+      min-width: 0;
     }
 
     .poi-item-actions {
       display: flex;
-      gap: 6px;
+      gap: 4px;
       flex-shrink: 0;
     }
 
     .poi-icon-btn {
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
       border: none;
-      font-size: 15px;
+      font-size: 11px;
       font-weight: 800;
       cursor: pointer;
       display: flex;
@@ -777,57 +884,49 @@
 
   <!-- Cabecera Flotante -->
   <div class="header-dock">
-    <div class="header-row">
-      <select id="tipoFilter" class="pill-select" aria-label="Filtrar tipo de parada">
-        <option value="TODOS">Todos los tipos</option>
-        <option value="Área de descanso">Área de descanso</option>
-        <option value="Estación de servicio">Estación de servicio</option>
-        <option value="Peaje">Peaje</option>
-        <option value="Restaurante / Comida">Restaurante / Comida</option>
-        <option value="Mirador / Turístico">Mirador / Turístico</option>
-        <option value="Otro">Otro</option>
-      </select>
+    <!-- Derecha: Botones superiores + Room seleccionado + Estado de GPS + Sentido de tránsito -->
+    <div class="header-right-stack">
+      <div class="header-actions-row">
+        <button id="wakeLockBtn" class="circle-btn" aria-label="Mantener pantalla encendida" title="Mantener pantalla encendida">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+        </button>
 
-      <select id="sentidoFilter" class="pill-select" aria-label="Filtrar sentido">
-        <option value="TODOS">Todos los sentidos</option>
-        <option value="Norte-Sur">Norte-Sur</option>
-        <option value="Sur-Norte">Sur-Norte</option>
-      </select>
+        <button id="settingsBtn" class="circle-btn" aria-label="Configuración" title="Configuración">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
 
-      <button id="wakeLockBtn" class="circle-btn" aria-label="Mantener pantalla encendida" title="Mantener pantalla encendida">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="5"></circle>
-          <line x1="12" y1="1" x2="12" y2="3"></line>
-          <line x1="12" y1="21" x2="12" y2="23"></line>
-          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-          <line x1="1" y1="12" x2="3" y2="12"></line>
-          <line x1="21" y1="12" x2="23" y2="12"></line>
-          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-        </svg>
+      <!-- Room seleccionado arriba del estado de GPS -->
+      <button type="button" id="roomChipBtn" class="status-chip room-chip-btn" title="Cambiar ruta / room">
+        <span id="syncDot" class="dot"></span>
+        <span id="syncLabel">Conectando...</span>
       </button>
 
-      <button id="settingsBtn" class="circle-btn" aria-label="Configuración" title="Configuración">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="3"></circle>
-          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-        </svg>
-      </button>
-    </div>
-
-    <div class="status-strip">
+      <!-- Estado de GPS -->
       <div class="status-chip">
         <span id="gpsDot" class="dot"></span>
         <span id="gpsLabel">GPS...</span>
       </div>
-      <div class="status-chip">
-        <span id="syncDot" class="dot"></span>
-        <span id="syncLabel">Conectando...</span>
-      </div>
-      <div class="status-chip" id="hintChip">
-        <span>Mantén pulsado el mapa para crear</span>
-      </div>
+
+      <!-- Sentido de tránsito -->
+      <select id="sentidoFilter" class="sentido-pill-select" aria-label="Filtrar sentido de tránsito">
+        <option value="TODOS">Todos los sentidos</option>
+        <option value="Norte-Sur">Norte-Sur</option>
+        <option value="Sur-Norte">Sur-Norte</option>
+      </select>
     </div>
   </div>
 
@@ -850,52 +949,71 @@
     </div>
   </div>
 
-  <!-- Controles Inferiores (Uso con una mano) -->
+  <!-- Controles Inferiores -->
   <div class="bottom-dock">
-    <button id="centerGpsBtn" class="fab-secondary fab-gps" aria-label="Centrar y seguir ubicación">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-        <polygon points="3 11 22 2 13 21 11 13 3 11"></polygon>
-      </svg>
-    </button>
+    <div class="bottom-left-group">
+      <button id="centerGpsBtn" class="fab-secondary fab-gps" aria-label="Centrar y seguir ubicación">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <polygon points="3 11 22 2 13 21 11 13 3 11"></polygon>
+        </svg>
+      </button>
 
-    <button id="listBtn" class="fab-secondary" aria-label="Ver listado de paradas">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
-        <line x1="8" y1="6" x2="21" y2="6"></line>
-        <line x1="8" y1="12" x2="21" y2="12"></line>
-        <line x1="8" y1="18" x2="21" y2="18"></line>
-        <line x1="3" y1="6" x2="3.01" y2="6"></line>
-        <line x1="3" y1="12" x2="3.01" y2="12"></line>
-        <line x1="3" y1="18" x2="3.01" y2="18"></line>
-      </svg>
-      <span>Lista (<span id="listCountBadge">0</span>)</span>
-    </button>
+      <button id="listBtn" class="fab-secondary" aria-label="Ver listado de paradas">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+          <line x1="8" y1="6" x2="21" y2="6"></line>
+          <line x1="8" y1="12" x2="21" y2="12"></line>
+          <line x1="8" y1="18" x2="21" y2="18"></line>
+          <line x1="3" y1="6" x2="3.01" y2="6"></line>
+          <line x1="3" y1="12" x2="3.01" y2="12"></line>
+          <line x1="3" y1="18" x2="3.01" y2="18"></line>
+        </svg>
+        <span>Lista (<span id="listCountBadge">0</span>)</span>
+      </button>
+    </div>
 
-    <button id="addGpsBtn" class="fab-add">
-      <span>+ Agregar</span>
+    <!-- Botón circular (+) al lado derecho de la pantalla -->
+    <button id="addGpsBtn" class="fab-add-circle" aria-label="Agregar nueva parada" title="Agregar nueva parada">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round">
+        <line x1="12" y1="5" x2="12" y2="19"></line>
+        <line x1="5" y1="12" x2="19" y2="12"></line>
+      </svg>
     </button>
   </div>
 
-  <!-- Bottom Sheet: Listado de Paradas -->
+  <!-- Bottom Sheet: Listado de Paradas (30% horizontal y 55% vertical) -->
   <div id="listSheet" class="sheet-backdrop">
     <div class="bottom-sheet">
       <div class="sheet-drag-zone">
         <div class="sheet-handle"></div>
         <div class="sheet-title">
-          <span>Listado de Paradas</span>
-          <span id="listSheetCount" style="font-size:13px; color:var(--text-muted); font-weight:700;"></span>
+          <div style="display:flex; align-items:center; gap:4px; min-width:0;">
+            <span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">POIs</span>
+            <span id="listSheetCount" style="font-size:11px; color:var(--text-muted); font-weight:700;"></span>
+          </div>
+          <button type="button" id="closeListBtn" class="sheet-close-x" aria-label="Cerrar lista">✕</button>
         </div>
       </div>
 
       <div class="list-toolbar">
-        <input type="search" id="listSearchInput" class="list-search" placeholder="Buscar nombre o km...">
-        <button type="button" id="sortModeBtn" class="sort-toggle-btn">Orden: KM</button>
+        <select id="tipoFilter" class="list-tipo-select" aria-label="Filtrar tipo de parada">
+          <option value="TODOS">Todos</option>
+          <option value="Área de descanso">Descanso</option>
+          <option value="Estación de servicio">Servicio</option>
+          <option value="Peaje">Peaje</option>
+          <option value="Restaurante / Comida">Comida</option>
+          <option value="Mirador / Turístico">Mirador</option>
+          <option value="Otro">Otro</option>
+        </select>
+
+        <div class="list-toolbar-subrow">
+          <input type="search" id="listSearchInput" class="list-search" placeholder="Buscar...">
+          <button type="button" id="sortModeBtn" class="sort-toggle-btn">KM</button>
+        </div>
       </div>
 
       <div class="sheet-body">
         <div id="poiListContainer" class="poi-list-container"></div>
       </div>
-
-      <button type="button" id="closeListBtn" class="btn btn-primary" style="width:100%; margin-top:8px;">Cerrar Lista</button>
     </div>
   </div>
 
@@ -973,10 +1091,10 @@
         <div class="field">
           <label for="mapLayerSelect">Seleccionar proveedor de mapa</label>
           <select id="mapLayerSelect" class="select">
-            <option value="osm">OpenStreetMap (Estándar)</option>
-            <option value="google_streets">Google Maps (Calles)</option>
+            <option value="google_streets">Google Maps (Roads / Calles)</option>
             <option value="google_hybrid">Google Maps (Satélite + Calles)</option>
             <option value="google_sat">Google Maps (Satélite Puro)</option>
+            <option value="osm">OpenStreetMap (Estándar)</option>
             <option value="esri_sat">Esri World Imagery (Satélite)</option>
             <option value="carto_voyager">Carto Voyager (Vial Claro)</option>
             <option value="carto_dark">Carto Dark (Modo Nocturno)</option>
@@ -1068,17 +1186,11 @@
     const db = getDatabase(app);
 
     // =========================================================================
-    // CAPAS DE MAPA DISPONIBLES
+    // CAPAS DE MAPA DISPONIBLES (Por defecto: Google Maps Roads)
     // =========================================================================
     const MAP_LAYERS_CONFIG = {
-      osm: {
-        name: 'OpenStreetMap',
-        dark: false,
-        url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
-        options: { maxZoom: 19, attribution: '&copy; OpenStreetMap' }
-      },
       google_streets: {
-        name: 'Google Maps Calles',
+        name: 'Google Maps Roads',
         dark: false,
         url: 'https://{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}',
         options: { maxZoom: 20, subdomains: ['mt0', 'mt1', 'mt2', 'mt3'], attribution: '&copy; Google Maps' }
@@ -1094,6 +1206,12 @@
         dark: true,
         url: 'https://{s}.google.com/vt/lyrs=s&x={x}&y={y}&z={z}',
         options: { maxZoom: 20, subdomains: ['mt0', 'mt1', 'mt2', 'mt3'], attribution: '&copy; Google Maps' }
+      },
+      osm: {
+        name: 'OpenStreetMap',
+        dark: false,
+        url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+        options: { maxZoom: 19, attribution: '&copy; OpenStreetMap' }
       },
       esri_sat: {
         name: 'Esri Satélite',
@@ -1157,7 +1275,7 @@
     // ESTADO Y PREFERENCIAS
     // =========================================================================
     const LOCAL_CACHE_PREFIX = 'paradas_ruta_cache_';
-    const PREFS_KEY = 'paradas_ruta_prefs_v4';
+    const PREFS_KEY = 'paradas_ruta_prefs_v6';
     const FALLBACK_COORDS = { lat: -33.495, lng: -70.713 };
 
     const urlParams = new URLSearchParams(window.location.search);
@@ -1165,7 +1283,7 @@
 
     let roomCode = sanitizeRoomCode(urlParams.get('grupo') || savedPrefs.roomCode || 'hacia-puerto-montt');
     let userAlias = savedPrefs.userAlias || 'Lizardo';
-    let activeMapKey = MAP_LAYERS_CONFIG[savedPrefs.activeMapKey] ? savedPrefs.activeMapKey : 'osm';
+    let activeMapKey = MAP_LAYERS_CONFIG[savedPrefs.activeMapKey] ? savedPrefs.activeMapKey : 'google_streets';
     let sortByDistance = Boolean(savedPrefs.sortByDistance);
     savePrefs();
 
@@ -1377,7 +1495,7 @@
 
       if (unsubscribeRoom) unsubscribeRoom();
       const labelName = getRoomDisplayName(roomCode);
-      updateSyncChip('wait', `Conectando: ${labelName}...`);
+      updateSyncChip('wait', `${labelName}...`);
 
       const roomRef = ref(db, `rooms/${roomCode}/paradas`);
       unsubscribeRoom = onValue(
@@ -1389,7 +1507,7 @@
           updateSyncChip('ok', `${labelName} (${Object.keys(poisMap).length})`);
         },
         (error) => {
-          updateSyncChip('err', `Offline (${Object.keys(poisMap).length})`);
+          updateSyncChip('err', `${labelName} (${Object.keys(poisMap).length})`);
           showToast(`Sin conexión nube: ${error.code || 'modo local'}`);
         }
       );
@@ -1423,7 +1541,7 @@
     // MAPA LEAFLET, MARCADORES NATIVOS Y HUD PRÓXIMA PARADA
     // =========================================================================
     function setMapBaseLayer(layerKey) {
-      const cfg = MAP_LAYERS_CONFIG[layerKey] || MAP_LAYERS_CONFIG.osm;
+      const cfg = MAP_LAYERS_CONFIG[layerKey] || MAP_LAYERS_CONFIG.google_streets;
       activeMapKey = layerKey;
       savePrefs();
 
@@ -1445,10 +1563,8 @@
       setMapBaseLayer(activeMapKey);
       markersLayer = L.layerGroup().addTo(map);
 
-      // Si el usuario arrastra manualmente el mapa, desactiva el seguimiento automático
       map.on('dragstart', () => setFollowMode(false));
 
-      // Pulsación larga (550ms) táctil o clic derecho para crear POI en mapa
       let pressTimer = null;
       let startPoint = null;
       const mapEl = document.getElementById('map');
@@ -1510,7 +1626,7 @@
       const searchFiltered = searchQ ? getFilteredList(searchQ) : allFiltered;
 
       document.getElementById('listCountBadge').textContent = allFiltered.length;
-      document.getElementById('sortModeBtn').textContent = sortByDistance ? 'Orden: GPS' : 'Orden: KM';
+      document.getElementById('sortModeBtn').textContent = sortByDistance ? 'GPS' : 'KM';
 
       renderMarkers(allFiltered);
       renderListSheet(searchFiltered);
@@ -1627,12 +1743,12 @@
 
     function renderListSheet(list) {
       const container = document.getElementById('poiListContainer');
-      document.getElementById('listSheetCount').textContent = `${list.length} paradas`;
+      document.getElementById('listSheetCount').textContent = `(${list.length})`;
       container.innerHTML = '';
 
       if (list.length === 0) {
-        container.innerHTML = `<p style="font-size:13px; color:var(--text-muted); text-align:center; padding:22px 0;">
-          No hay paradas registradas para los filtros actuales.
+        container.innerHTML = `<p style="font-size:11px; color:var(--text-muted); text-align:center; padding:12px 2px;">
+          Sin paradas para este filtro.
         </p>`;
         return;
       }
@@ -1651,16 +1767,17 @@
               <div class="poi-list-name">${escapeHtml(p.lugar)}</div>
               ${distBadge}
             </div>
-            <div class="poi-list-sub">${escapeHtml(p.tipoParada)} • KM ${escapeHtml(String(p.km ?? 0))} • ${escapeHtml(p.sentido)}</div>
-            <div class="poi-list-gps">${p.lat}, ${p.lng}</div>
-          </div>
-          <div class="poi-item-actions">
-            <a href="${wazeUrl}" target="_blank" rel="noopener" class="poi-icon-btn poi-btn-waze" title="Ir con Waze" aria-label="Navegar con Waze">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
-                <polygon points="3 11 22 2 13 21 11 13 3 11"></polygon>
-              </svg>
-            </a>
-            <button type="button" class="poi-icon-btn poi-btn-del" title="Eliminar" aria-label="Eliminar">✕</button>
+            <div class="poi-list-bottom-row">
+              <div class="poi-list-sub">KM ${escapeHtml(String(p.km ?? 0))}</div>
+              <div class="poi-item-actions">
+                <a href="${wazeUrl}" target="_blank" rel="noopener" class="poi-icon-btn poi-btn-waze" title="Ir con Waze" aria-label="Navegar con Waze">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                    <polygon points="3 11 22 2 13 21 11 13 3 11"></polygon>
+                  </svg>
+                </a>
+                <button type="button" class="poi-icon-btn poi-btn-del" title="Eliminar" aria-label="Eliminar">✕</button>
+              </div>
+            </div>
           </div>
         `;
 
@@ -1671,6 +1788,10 @@
           map.setView([p.lat, p.lng], 16);
           const marker = leafletMarkersById[p.id];
           if (marker) marker.openPopup();
+        });
+
+        item.querySelector('.poi-btn-waze').addEventListener('click', (e) => {
+          e.stopPropagation();
         });
 
         item.querySelector('.poi-btn-del').addEventListener('click', (e) => {
@@ -1770,13 +1891,11 @@
       }
     });
 
-    // Cierre al tocar el fondo oscuro
     document.querySelectorAll('.sheet-backdrop').forEach(backdrop => {
       backdrop.addEventListener('click', (e) => {
         if (e.target === backdrop) closeAllSheets();
       });
 
-      // Arrastrar hacia abajo para cerrar (Gesto nativo Android)
       const sheet = backdrop.querySelector('.bottom-sheet');
       const dragZone = backdrop.querySelector('.sheet-drag-zone');
       if (!sheet || !dragZone) return;
@@ -1800,7 +1919,7 @@
 
       dragZone.addEventListener('touchend', () => {
         sheet.classList.remove('dragging');
-        if (currentDeltaY > 95) {
+        if (currentDeltaY > 75) {
           haptic(10);
           closeAllSheets();
         } else {
@@ -1848,12 +1967,30 @@
       openSheet('deleteSheet');
     }
 
+    function openSettingsModal() {
+      haptic(12);
+      mapLayerSelect.value = activeMapKey;
+      document.getElementById('userAliasInput').value = userAlias;
+
+      if (PRESET_ROOMS[roomCode]) {
+        roomSelect.value = roomCode;
+        customRoomField.style.display = 'none';
+      } else {
+        roomSelect.value = '__custom__';
+        customRoomField.style.display = 'block';
+        customRoomInput.value = roomCode;
+      }
+
+      openSheet('settingsSheet');
+    }
+
     // =========================================================================
     // EVENTOS DE INTERFAZ
     // =========================================================================
     document.getElementById('tipoFilter').addEventListener('change', () => { haptic(10); refreshUI(); });
     document.getElementById('sentidoFilter').addEventListener('change', () => { haptic(10); refreshUI(); });
     document.getElementById('wakeLockBtn').addEventListener('click', toggleWakeLock);
+    document.getElementById('roomChipBtn').addEventListener('click', openSettingsModal);
 
     document.getElementById('listBtn').addEventListener('click', () => {
       haptic(12);
@@ -1966,23 +2103,7 @@
       showToast(`Mapa: ${MAP_LAYERS_CONFIG[mapLayerSelect.value].name}`);
     });
 
-    document.getElementById('settingsBtn').addEventListener('click', () => {
-      haptic(12);
-      mapLayerSelect.value = activeMapKey;
-      document.getElementById('userAliasInput').value = userAlias;
-
-      if (PRESET_ROOMS[roomCode]) {
-        roomSelect.value = roomCode;
-        customRoomField.style.display = 'none';
-      } else {
-        roomSelect.value = '__custom__';
-        customRoomField.style.display = 'block';
-        customRoomInput.value = roomCode;
-      }
-
-      openSheet('settingsSheet');
-    });
-
+    document.getElementById('settingsBtn').addEventListener('click', openSettingsModal);
     document.getElementById('closeSettingsBtn').addEventListener('click', () => closeAllSheets());
 
     document.getElementById('saveSettingsBtn').addEventListener('click', () => {
