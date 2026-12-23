@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <meta id="themeColorMeta" name="theme-color" content="#2563eb">
+  <meta id="themeColorMeta" name="theme-color" content="#0f172a">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -993,6 +993,195 @@
     .del-modal-btn-secondary { background: var(--bg-subtle); color: var(--text-main); border: 1px solid var(--border); }
     .del-modal-btn-danger { background: var(--danger); color: #ffffff; }
 
+    /* =========================================================================
+       5. ESTILOS EXCLUSIVOS: EDITOR GLOBAL DE POIs DE TODOS LOS ROOMS (#editorSheet)
+       ========================================================================= */
+    .poi-editor-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 2015;
+      display: none;
+      justify-content: center;
+      align-items: flex-end;
+      opacity: 0;
+      transition: opacity 0.22s ease;
+    }
+
+    .poi-editor-backdrop.open { display: flex; opacity: 1; }
+
+    .poi-editor-panel {
+      width: 100%;
+      max-width: 780px;
+      height: 88dvh;
+      max-height: 88dvh;
+      background: var(--bg-card);
+      color: var(--text-main);
+      border-radius: 26px 26px 0 0;
+      padding: 0 16px calc(var(--safe-bottom) + 16px);
+      box-shadow: 0 -10px 35px rgba(0, 0, 0, 0.3);
+      transform: translateY(100%);
+      transition: transform 0.26s cubic-bezier(0.2, 0.85, 0.25, 1);
+      display: flex;
+      flex-direction: column;
+      overscroll-behavior: contain;
+    }
+
+    .poi-editor-backdrop.open .poi-editor-panel { transform: translateY(0); }
+    .poi-editor-panel.dragging { transition: none !important; }
+
+    .poi-editor-drag-zone {
+      padding: 12px 0 8px;
+      cursor: grab;
+      touch-action: none;
+      flex-shrink: 0;
+    }
+
+    .poi-editor-handle {
+      width: 42px;
+      height: 5px;
+      background: #94a3b8;
+      opacity: 0.55;
+      border-radius: 99px;
+      margin: 0 auto 8px;
+    }
+
+    .poi-editor-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .poi-editor-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .poi-editor-filters {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 560px) {
+      .poi-editor-filters {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .poi-editor-select,
+    .poi-editor-input {
+      width: 100%;
+      height: 36px;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .poi-editor-select:focus,
+    .poi-editor-input:focus {
+      border-color: var(--primary);
+      background: var(--bg-card);
+    }
+
+    .poi-editor-body {
+      flex: 1;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 4px 0 8px;
+    }
+
+    .poi-editor-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .poi-editor-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .poi-editor-room-badge {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .poi-editor-id-text {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      font-family: ui-monospace, monospace;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .poi-editor-grid {
+      display: grid;
+      grid-template-columns: 2fr 1.2fr 0.7fr;
+      gap: 6px;
+    }
+
+    .poi-editor-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr;
+      gap: 6px;
+    }
+
+    @media (max-width: 560px) {
+      .poi-editor-grid,
+      .poi-editor-grid-2 {
+        grid-template-columns: 1fr 1fr;
+      }
+      .poi-editor-grid > :first-child {
+        grid-column: 1 / -1;
+      }
+    }
+
+    .poi-editor-card-actions {
+      display: flex;
+      gap: 6px;
+      justify-content: flex-end;
+    }
+
+    .poi-editor-btn {
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 9px;
+      border: none;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .poi-editor-btn:active { transform: scale(0.95); }
+    .poi-editor-btn-save { background: var(--primary); color: #ffffff; }
+    .poi-editor-btn-goto { background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border); }
+    .poi-editor-btn-del { background: #ffe4e6; color: var(--danger); }
+
     /* Popup de marcador Leaflet */
     .leaflet-popup-content-wrapper {
       background: var(--bg-card) !important;
@@ -1147,13 +1336,19 @@
     }
   </style>
 </head>
-<body>
+<body class="dark-ui">
 
   <!-- Cabecera Flotante -->
   <div class="header-dock">
-    <!-- Derecha: Botones superiores + Room seleccionado + Estado de GPS + Sentido de tránsito -->
     <div class="header-right-stack">
       <div class="header-actions-row">
+        <button id="openEditorBtn" class="circle-btn" aria-label="Editor de POIs (Todos los rooms)" title="Editor de POIs (Todos los rooms)">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20h9"></path>
+            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+          </svg>
+        </button>
+
         <button id="wakeLockBtn" class="circle-btn" aria-label="Mantener pantalla encendida" title="Mantener pantalla encendida">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="5"></circle>
@@ -1176,19 +1371,16 @@
         </button>
       </div>
 
-      <!-- Room seleccionado arriba del estado de GPS -->
       <button type="button" id="roomChipBtn" class="status-chip room-chip-btn" title="Cambiar ruta / room">
         <span id="syncDot" class="dot"></span>
         <span id="syncLabel">Conectando...</span>
       </button>
 
-      <!-- Estado de GPS -->
       <div class="status-chip">
         <span id="gpsDot" class="dot"></span>
         <span id="gpsLabel">GPS...</span>
       </div>
 
-      <!-- Sentido de tránsito -->
       <select id="sentidoFilter" class="sentido-pill-select" aria-label="Filtrar sentido de tránsito">
         <option value="TODOS">Todos los sentidos</option>
         <option value="Norte-Sur">Norte-Sur</option>
@@ -1238,7 +1430,6 @@
       </button>
     </div>
 
-    <!-- Botón circular (+) al lado derecho de la pantalla -->
     <button id="addGpsBtn" class="fab-add-circle" aria-label="Agregar nueva parada" title="Agregar nueva parada">
       <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round">
         <line x1="12" y1="5" x2="12" y2="19"></line>
@@ -1295,6 +1486,7 @@
       <div class="poi-form-body">
         <form id="poiForm">
           <input type="hidden" id="poiEditId" value="">
+          <input type="hidden" id="poiEditRoom" value="">
 
           <div class="poi-form-field">
             <label for="poiLugar">LUGAR *</label>
@@ -1358,8 +1550,8 @@
         <div class="cfg-field">
           <label for="mapLayerSelect">Seleccionar proveedor de mapa</label>
           <select id="mapLayerSelect" class="cfg-select">
-            <option value="google_streets">Google Maps (Roads / Calles)</option>
             <option value="google_hybrid">Google Maps (Satélite + Calles)</option>
+            <option value="google_streets">Google Maps (Roads / Calles)</option>
             <option value="google_sat">Google Maps (Satélite Puro)</option>
             <option value="osm">OpenStreetMap (Estándar)</option>
             <option value="esri_sat">Esri World Imagery (Satélite)</option>
@@ -1427,6 +1619,36 @@
     </div>
   </div>
 
+  <!-- 5. Modal Exclusivo: Editor de POIs de Todos los Rooms -->
+  <div id="editorSheet" class="poi-editor-backdrop" data-modal-backdrop>
+    <div class="poi-editor-panel" data-modal-panel>
+      <div class="poi-editor-drag-zone" data-modal-drag>
+        <div class="poi-editor-handle"></div>
+        <div class="poi-editor-header">
+          <div>
+            <span class="poi-editor-title">Editor de POIs (Todos los Rooms)</span>
+            <span id="editorCountLabel" style="font-size:12px; color:var(--text-muted); font-weight:700; margin-left:6px;">(0)</span>
+          </div>
+          <button type="button" id="closeEditorBtn" class="poi-list-close-btn" aria-label="Cerrar editor">✕</button>
+        </div>
+      </div>
+
+      <div class="poi-editor-filters">
+        <select id="editorRoomFilter" class="poi-editor-select">
+          <option value="TODOS">Todos los rooms</option>
+        </select>
+        <select id="editorSentidoFilter" class="poi-editor-select">
+          <option value="TODOS">Todos los sentidos</option>
+          <option value="Norte-Sur">Norte-Sur</option>
+          <option value="Sur-Norte">Sur-Norte</option>
+        </select>
+        <input type="search" id="editorSearchInput" class="poi-editor-input" placeholder="Buscar lugar, tipo o km...">
+      </div>
+
+      <div id="editorBody" class="poi-editor-body"></div>
+    </div>
+  </div>
+
   <div id="toastBox" class="toast-box"></div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
@@ -1453,19 +1675,19 @@
     const db = getDatabase(app);
 
     // =========================================================================
-    // CAPAS DE MAPA DISPONIBLES (Por defecto: Google Maps Roads)
+    // CAPAS DE MAPA DISPONIBLES (Por defecto: Google Maps Satélite + Calles)
     // =========================================================================
     const MAP_LAYERS_CONFIG = {
-      google_streets: {
-        name: 'Google Maps Roads',
-        dark: false,
-        url: 'https://{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}',
-        options: { maxZoom: 20, subdomains: ['mt0', 'mt1', 'mt2', 'mt3'], attribution: '&copy; Google Maps' }
-      },
       google_hybrid: {
         name: 'Google Satélite + Calles',
         dark: true,
         url: 'https://{s}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}',
+        options: { maxZoom: 20, subdomains: ['mt0', 'mt1', 'mt2', 'mt3'], attribution: '&copy; Google Maps' }
+      },
+      google_streets: {
+        name: 'Google Maps Roads',
+        dark: false,
+        url: 'https://{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}',
         options: { maxZoom: 20, subdomains: ['mt0', 'mt1', 'mt2', 'mt3'], attribution: '&copy; Google Maps' }
       },
       google_sat: {
@@ -1511,6 +1733,15 @@
       'hacia-la-serena': 'Hacia La Serena'
     };
 
+    const TIPO_OPTIONS = [
+      'Área de descanso',
+      'Estación de servicio',
+      'Peaje',
+      'Restaurante / Comida',
+      'Mirador / Turístico',
+      'Otro'
+    ];
+
     const TIPO_STYLES = {
       'Área de descanso': {
         color: '#16a34a',
@@ -1542,7 +1773,7 @@
     // ESTADO Y PREFERENCIAS
     // =========================================================================
     const LOCAL_CACHE_PREFIX = 'paradas_ruta_cache_';
-    const PREFS_KEY = 'paradas_ruta_prefs_v6';
+    const PREFS_KEY = 'paradas_ruta_prefs_v9';
     const FALLBACK_COORDS = { lat: -33.495, lng: -70.713 };
 
     const urlParams = new URLSearchParams(window.location.search);
@@ -1550,11 +1781,12 @@
 
     let roomCode = sanitizeRoomCode(urlParams.get('grupo') || savedPrefs.roomCode || 'hacia-puerto-montt');
     let userAlias = savedPrefs.userAlias || 'Lizardo';
-    let activeMapKey = MAP_LAYERS_CONFIG[savedPrefs.activeMapKey] ? savedPrefs.activeMapKey : 'google_streets';
+    let activeMapKey = MAP_LAYERS_CONFIG[savedPrefs.activeMapKey] ? savedPrefs.activeMapKey : 'google_hybrid';
     let sortByDistance = Boolean(savedPrefs.sortByDistance);
     savePrefs();
 
     let poisMap = {};
+    let allRoomsData = {};
     let leafletMarkersById = {};
     let map = null;
     let currentTileLayer = null;
@@ -1564,13 +1796,13 @@
     let currentPos = null;
     let currentHeading = null;
     let followGpsMode = true;
-    let deleteTargetId = null;
+    let deleteTarget = null;
     let unsubscribeRoom = null;
     let wakeLockSentinel = null;
     let activeSheetId = null;
 
     // =========================================================================
-    // UTILIDADES NATIVAS (Vibración, Distancias, Formato)
+    // UTILIDADES NATIVAS
     // =========================================================================
     function haptic(ms = 12) {
       if ('vibrate' in navigator) {
@@ -1693,7 +1925,7 @@
     }
 
     // =========================================================================
-    // PANTALLA ACTIVA (Wake Lock API para uso en automóvil)
+    // PANTALLA ACTIVA (Wake Lock API)
     // =========================================================================
     async function toggleWakeLock() {
       haptic(15);
@@ -1732,7 +1964,7 @@
     });
 
     // =========================================================================
-    // SINCRONIZACIÓN TIEMPO REAL (Firebase + Caché Offline)
+    // SINCRONIZACIÓN TIEMPO REAL (Firebase: room activo + todos los rooms)
     // =========================================================================
     function loadLocalCache() {
       try {
@@ -1748,6 +1980,16 @@
       try {
         localStorage.setItem(LOCAL_CACHE_PREFIX + roomCode, JSON.stringify(poisMap));
       } catch {}
+    }
+
+    function connectAllRoomsListener() {
+      onValue(ref(db, 'rooms'), (snapshot) => {
+        allRoomsData = snapshot.val() || {};
+        updateEditorRoomFilterOptions();
+        if (activeSheetId === 'editorSheet') {
+          renderEditorList();
+        }
+      });
     }
 
     function connectToRoom(newRoomCode) {
@@ -1780,25 +2022,29 @@
       );
     }
 
-    async function persistParada(parada) {
-      poisMap[parada.id] = parada;
-      saveLocalCache();
-      refreshUI();
+    async function persistParada(parada, targetRoom = roomCode) {
+      if (targetRoom === roomCode) {
+        poisMap[parada.id] = parada;
+        saveLocalCache();
+        refreshUI();
+      }
 
       try {
-        await set(ref(db, `rooms/${roomCode}/paradas/${parada.id}`), parada);
+        await set(ref(db, `rooms/${targetRoom}/paradas/${parada.id}`), parada);
       } catch (err) {
         showToast(`Guardado local (sin red: ${err.code || 'offline'}).`);
       }
     }
 
-    async function deleteParadaById(id) {
-      delete poisMap[id];
-      saveLocalCache();
-      refreshUI();
+    async function deleteParadaById(id, targetRoom = roomCode) {
+      if (targetRoom === roomCode) {
+        delete poisMap[id];
+        saveLocalCache();
+        refreshUI();
+      }
 
       try {
-        await remove(ref(db, `rooms/${roomCode}/paradas/${id}`));
+        await remove(ref(db, `rooms/${targetRoom}/paradas/${id}`));
       } catch {
         showToast('Eliminado local (sin conexión a la nube).');
       }
@@ -1808,7 +2054,7 @@
     // MAPA LEAFLET, MARCADORES NATIVOS Y HUD PRÓXIMA PARADA
     // =========================================================================
     function setMapBaseLayer(layerKey) {
-      const cfg = MAP_LAYERS_CONFIG[layerKey] || MAP_LAYERS_CONFIG.google_streets;
+      const cfg = MAP_LAYERS_CONFIG[layerKey] || MAP_LAYERS_CONFIG.google_hybrid;
       activeMapKey = layerKey;
       savePrefs();
 
@@ -1979,7 +2225,7 @@
         container.querySelector('.nav-edit').addEventListener('click', () => {
           haptic(12);
           map.closePopup();
-          openEditSheet(p);
+          openEditSheet(p, roomCode);
         });
 
         container.querySelector('.nav-share').addEventListener('click', async () => {
@@ -1998,7 +2244,7 @@
 
         container.querySelector('.nav-del').addEventListener('click', () => {
           haptic(15);
-          openDeleteSheet(p.id, p.lugar);
+          openDeleteSheet(p.id, p.lugar, roomCode);
         });
 
         marker.bindPopup(container, { maxWidth: 290 });
@@ -2064,10 +2310,147 @@
         item.querySelector('.poi-btn-del').addEventListener('click', (e) => {
           e.stopPropagation();
           haptic(15);
-          openDeleteSheet(p.id, p.lugar);
+          openDeleteSheet(p.id, p.lugar, roomCode);
         });
 
         container.appendChild(item);
+      });
+    }
+
+    // =========================================================================
+    // EDITOR UNIFICADO DE POIs (TODOS LOS ROOMS)
+    // =========================================================================
+    function updateEditorRoomFilterOptions() {
+      const sel = document.getElementById('editorRoomFilter');
+      const prev = sel.value || 'TODOS';
+      const roomKeys = Object.keys(allRoomsData).sort();
+
+      sel.innerHTML = `<option value="TODOS">Todos los rooms (${roomKeys.length})</option>`;
+      roomKeys.forEach(rk => {
+        const opt = document.createElement('option');
+        opt.value = rk;
+        opt.textContent = getRoomDisplayName(rk);
+        sel.appendChild(opt);
+      });
+
+      sel.value = roomKeys.includes(prev) ? prev : 'TODOS';
+    }
+
+    function renderEditorList() {
+      const body = document.getElementById('editorBody');
+      const fRoom = document.getElementById('editorRoomFilter').value;
+      const fSentido = document.getElementById('editorSentidoFilter').value;
+      const q = (document.getElementById('editorSearchInput').value || '').trim().toLowerCase();
+
+      const rows = [];
+      Object.entries(allRoomsData).forEach(([rk, roomObj]) => {
+        if (fRoom !== 'TODOS' && rk !== fRoom) return;
+        const paradas = roomObj?.paradas || {};
+        Object.entries(paradas).forEach(([pid, p]) => {
+          if (fSentido !== 'TODOS' && p.sentido !== fSentido) return;
+          if (q) {
+            const hay = `${p.lugar || ''} ${p.tipoParada || ''} ${p.km ?? ''} ${rk}`.toLowerCase();
+            if (!hay.includes(q)) return;
+          }
+          rows.push({ roomId: rk, poiId: pid, ...p });
+        });
+      });
+
+      rows.sort((a, b) => {
+        if (a.roomId !== b.roomId) return a.roomId.localeCompare(b.roomId);
+        return (Number(a.km) || 0) - (Number(b.km) || 0);
+      });
+
+      document.getElementById('editorCountLabel').textContent = `(${rows.length})`;
+      body.innerHTML = '';
+
+      if (rows.length === 0) {
+        body.innerHTML = `<p style="font-size:13px; color:var(--text-muted); text-align:center; padding:24px 8px;">No hay POIs que coincidan con el filtro.</p>`;
+        return;
+      }
+
+      rows.forEach(p => {
+        const card = document.createElement('div');
+        card.className = 'poi-editor-card';
+
+        const tipoOptsHtml = TIPO_OPTIONS.map(t =>
+          `<option value="${escapeHtml(t)}" ${p.tipoParada === t ? 'selected' : ''}>${escapeHtml(t)}</option>`
+        ).join('');
+
+        card.innerHTML = `
+          <div class="poi-editor-card-head">
+            <span class="poi-editor-room-badge">${escapeHtml(getRoomDisplayName(p.roomId))}</span>
+            <span class="poi-editor-id-text">${escapeHtml(p.poiId)}</span>
+          </div>
+          <div class="poi-editor-grid">
+            <input type="text" class="poi-editor-input ed-lugar" value="${escapeHtml(p.lugar)}" placeholder="Lugar">
+            <select class="poi-editor-select ed-tipo">${tipoOptsHtml}</select>
+            <input type="number" step="any" class="poi-editor-input ed-km" value="${escapeHtml(String(p.km ?? 0))}" placeholder="KM">
+          </div>
+          <div class="poi-editor-grid-2">
+            <select class="poi-editor-select ed-sentido">
+              <option value="Norte-Sur" ${p.sentido === 'Norte-Sur' ? 'selected' : ''}>Norte-Sur</option>
+              <option value="Sur-Norte" ${p.sentido === 'Sur-Norte' ? 'selected' : ''}>Sur-Norte</option>
+            </select>
+            <input type="text" class="poi-editor-input ed-gps" style="font-family:ui-monospace,monospace; font-size:12px;" value="${escapeHtml(`${p.lat}, ${p.lng}`)}" placeholder="lat, lng">
+          </div>
+          <div class="poi-editor-card-actions">
+            <button type="button" class="poi-editor-btn poi-editor-btn-goto">Ir al mapa</button>
+            <button type="button" class="poi-editor-btn poi-editor-btn-del">Eliminar</button>
+            <button type="button" class="poi-editor-btn poi-editor-btn-save">Guardar</button>
+          </div>
+        `;
+
+        card.querySelector('.poi-editor-btn-save').addEventListener('click', async () => {
+          const lugar = card.querySelector('.ed-lugar').value.trim();
+          const tipoParada = card.querySelector('.ed-tipo').value;
+          const kmRaw = card.querySelector('.ed-km').value;
+          const sentido = card.querySelector('.ed-sentido').value;
+          const coords = parseGpsString(card.querySelector('.ed-gps').value);
+
+          if (!lugar) return showToast('El campo LUGAR es obligatorio.');
+          if (!coords) return showToast('Formato GPS inválido. Use: lat, lng');
+
+          haptic(18);
+          const updated = {
+            ...p,
+            id: p.poiId,
+            lugar,
+            tipoParada,
+            km: kmRaw === '' ? 0 : Number(kmRaw),
+            lat: coords.lat,
+            lng: coords.lng,
+            gps: `${coords.lat}, ${coords.lng}`,
+            sentido,
+            updatedAt: new Date().toISOString()
+          };
+          delete updated.roomId;
+          delete updated.poiId;
+
+          await persistParada(updated, p.roomId);
+          showToast(`Actualizado en ${getRoomDisplayName(p.roomId)}.`);
+        });
+
+        card.querySelector('.poi-editor-btn-goto').addEventListener('click', () => {
+          haptic(12);
+          closeAllSheets();
+          setFollowMode(false);
+          if (p.roomId !== roomCode) {
+            connectToRoom(p.roomId);
+          }
+          map.setView([p.lat, p.lng], 17);
+          setTimeout(() => {
+            const m = leafletMarkersById[p.poiId];
+            if (m) m.openPopup();
+          }, 300);
+        });
+
+        card.querySelector('.poi-editor-btn-del').addEventListener('click', () => {
+          haptic(15);
+          openDeleteSheet(p.poiId, p.lugar, p.roomId);
+        });
+
+        body.appendChild(card);
       });
     }
 
@@ -2127,7 +2510,7 @@
     }
 
     // =========================================================================
-    // BOTTOM SHEETS NATIVOS (Gestos táctiles + Botón Atrás Android)
+    // BOTTOM SHEETS NATIVOS
     // =========================================================================
     function openSheet(id) {
       closeAllSheets(true);
@@ -2207,6 +2590,7 @@
     function openCreateSheet(lat, lng) {
       document.getElementById('poiForm').reset();
       document.getElementById('poiEditId').value = '';
+      document.getElementById('poiEditRoom').value = roomCode;
       document.getElementById('createSheetTitle').textContent = 'Nueva Parada en Ruta';
       document.getElementById('savePoiSubmitBtn').textContent = 'Guardar Parada';
       document.getElementById('poiKm').value = '0';
@@ -2215,9 +2599,10 @@
       openSheet('createSheet');
     }
 
-    function openEditSheet(parada) {
+    function openEditSheet(parada, targetRoom = roomCode) {
       document.getElementById('poiEditId').value = parada.id;
-      document.getElementById('createSheetTitle').textContent = 'Editar Parada';
+      document.getElementById('poiEditRoom').value = targetRoom;
+      document.getElementById('createSheetTitle').textContent = `Editar Parada (${getRoomDisplayName(targetRoom)})`;
       document.getElementById('savePoiSubmitBtn').textContent = 'Actualizar Parada';
       document.getElementById('poiLugar').value = parada.lugar || '';
       document.getElementById('poiTipo').value = parada.tipoParada || 'Otro';
@@ -2227,10 +2612,10 @@
       openSheet('createSheet');
     }
 
-    function openDeleteSheet(id, lugar) {
-      deleteTargetId = id;
+    function openDeleteSheet(id, lugar, targetRoom = roomCode) {
+      deleteTarget = { id, room: targetRoom };
       document.getElementById('deleteMsg').textContent =
-        `¿Eliminar la parada "${lugar}" de "${getRoomDisplayName(roomCode)}"? Se borrará en todos los dispositivos conectados.`;
+        `¿Eliminar la parada "${lugar}" de "${getRoomDisplayName(targetRoom)}"? Se borrará en todos los dispositivos conectados.`;
       openSheet('deleteSheet');
     }
 
@@ -2258,6 +2643,17 @@
     document.getElementById('sentidoFilter').addEventListener('change', () => { haptic(10); refreshUI(); });
     document.getElementById('wakeLockBtn').addEventListener('click', toggleWakeLock);
     document.getElementById('roomChipBtn').addEventListener('click', openSettingsModal);
+
+    document.getElementById('openEditorBtn').addEventListener('click', () => {
+      haptic(12);
+      updateEditorRoomFilterOptions();
+      renderEditorList();
+      openSheet('editorSheet');
+    });
+    document.getElementById('closeEditorBtn').addEventListener('click', () => closeAllSheets());
+    document.getElementById('editorRoomFilter').addEventListener('change', renderEditorList);
+    document.getElementById('editorSentidoFilter').addEventListener('change', renderEditorList);
+    document.getElementById('editorSearchInput').addEventListener('input', renderEditorList);
 
     document.getElementById('listBtn').addEventListener('click', () => {
       haptic(12);
@@ -2322,6 +2718,7 @@
       haptic(20);
 
       const editId = document.getElementById('poiEditId').value;
+      const targetRoom = document.getElementById('poiEditRoom').value || roomCode;
       const lugar = document.getElementById('poiLugar').value.trim();
       const tipoParada = document.getElementById('poiTipo').value;
       const kmRaw = document.getElementById('poiKm').value;
@@ -2331,7 +2728,7 @@
       if (!lugar) return showToast('El campo LUGAR es obligatorio.');
       if (!coords) return showToast('Formato GPS inválido. Use: latitud, longitud');
 
-      const existing = editId ? poisMap[editId] : null;
+      const existing = editId ? (allRoomsData[targetRoom]?.paradas?.[editId] || poisMap[editId]) : null;
       const paradaObj = {
         id: editId || generateId(),
         lugar,
@@ -2346,14 +2743,14 @@
       };
 
       closeAllSheets();
-      await persistParada(paradaObj);
+      await persistParada(paradaObj, targetRoom);
       setFollowMode(false);
       map.setView([coords.lat, coords.lng], 16);
       showToast(editId ? 'Parada actualizada.' : 'Parada guardada.');
     });
 
     // =========================================================================
-    // CONFIGURACIÓN UNIFICADA (Engranaje)
+    // CONFIGURACIÓN UNIFICADA
     // =========================================================================
     const roomSelect = document.getElementById('roomSelect');
     const customRoomField = document.getElementById('customRoomField');
@@ -2528,8 +2925,8 @@ SENTIDO: ${p.sentido}]]></description>
     document.getElementById('cancelDeleteBtn').addEventListener('click', () => closeAllSheets());
     document.getElementById('confirmDeleteBtn').addEventListener('click', async () => {
       haptic(25);
-      if (deleteTargetId) {
-        await deleteParadaById(deleteTargetId);
+      if (deleteTarget?.id) {
+        await deleteParadaById(deleteTarget.id, deleteTarget.room || roomCode);
         map.closePopup();
         showToast('Parada eliminada.');
       }
@@ -2542,6 +2939,7 @@ SENTIDO: ${p.sentido}]]></description>
 
     initMap();
     initGeolocation();
+    connectAllRoomsListener();
     connectToRoom(roomCode);
   </script>
 </body>
