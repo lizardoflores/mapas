@@ -1,4 +1,4 @@
-const CACHE_NAME = 'paradas-ruta-editor-v9';
+const CACHE_NAME = 'paradas-ruta-editor-v10';
 const ASSETS = [
   './',
   './index.html',
@@ -27,6 +27,7 @@ self.addEventListener('fetch', (e) => {
     url.includes('firebaseio.com') ||
     url.includes('firebasedatabase.app') ||
     url.includes('googleapis.com') ||
+    url.includes('gstatic.com/firebasejs') ||
     url.includes('tile.openstreetmap.org') ||
     url.includes('google.com/vt') ||
     url.includes('arcgisonline.com') ||
