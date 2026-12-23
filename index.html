@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <meta id="themeColorMeta" name="theme-color" content="#0f172a">
+  <meta id="themeColorMeta" name="theme-color" content="#f8fafc">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <title>Paradas en Ruta - Editor</title>
 
   <link rel="manifest" href="./manifest.json">
@@ -16,35 +16,27 @@
   <style>
     :root {
       --bg-card: #ffffff;
-      --bg-card-glass: rgba(255, 255, 255, 0.94);
+      --bg-card-glass: rgba(255, 255, 255, 0.96);
       --bg-subtle: #f1f5f9;
+      --bg-canvas: #f8fafc;
       --text-main: #0f172a;
       --text-muted: #475569;
       --primary: #2563eb;
       --primary-dark: #1d4ed8;
       --primary-soft: #eff6ff;
       --danger: #e11d48;
+      --danger-soft: #ffe4e6;
       --success: #10b981;
+      --success-soft: #d1fae5;
       --warning: #f59e0b;
-      --border: #e2e8f0;
-      --shadow-xl: 0 14px 32px -6px rgba(15, 23, 42, 0.28);
-      --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.14);
+      --border: #cbd5e1;
+      --border-light: #e2e8f0;
+      --shadow-xl: 0 14px 32px -6px rgba(15, 23, 42, 0.16);
+      --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.10);
       --safe-top: env(safe-area-inset-top, 10px);
       --safe-bottom: env(safe-area-inset-bottom, 14px);
       --font-sans: "Roboto", system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
-      --sidebar-w: 360px;
-    }
-
-    body.dark-ui {
-      --bg-card: #1e293b;
-      --bg-card-glass: rgba(30, 41, 59, 0.95);
-      --bg-subtle: #0f172a;
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
-      --primary: #3b82f6;
-      --primary-dark: #2563eb;
-      --primary-soft: rgba(59, 130, 246, 0.18);
-      --border: #334155;
+      --sidebar-w: 365px;
     }
 
     * {
@@ -64,7 +56,7 @@
       overscroll-behavior: none;
       font-family: var(--font-sans);
       color: var(--text-main);
-      background: #0f172a;
+      background: var(--bg-canvas);
     }
 
     /* Layout principal: Panel izquierdo fijo + Mapa a la derecha */
@@ -87,7 +79,7 @@
       z-index: 1010;
       background: var(--bg-card);
       border-right: 1px solid var(--border);
-      box-shadow: 6px 0 24px rgba(15, 23, 42, 0.35);
+      box-shadow: 4px 0 20px rgba(15, 23, 42, 0.12);
       display: flex;
       flex-direction: column;
       overflow: hidden;
@@ -98,22 +90,59 @@
     @media (max-width: 720px) {
       :root { --sidebar-w: 100vw; }
       .left-sidebar {
-        top: 42dvh;
+        top: 40dvh;
         width: 100vw;
         border-right: none;
         border-top: 1px solid var(--border);
-        box-shadow: 0 -6px 24px rgba(15, 23, 42, 0.35);
+        box-shadow: 0 -4px 20px rgba(15, 23, 42, 0.12);
       }
       #map {
         left: 0;
-        bottom: 58dvh;
+        bottom: 60dvh;
       }
     }
 
-    /* Sección 1 (Superior): Editor de POI */
+    /* Barra superior de acciones rápidas (Crear / Importar) */
+    .quick-bar {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border-light);
+      background: var(--bg-canvas);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .qb-btn {
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+    .qb-btn:active { transform: scale(0.97); }
+    .qb-btn-create {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+    .qb-btn-create:hover { background: var(--primary-dark); }
+    .qb-btn-import {
+      background: #ffffff;
+      color: var(--text-main);
+    }
+    .qb-btn-import:hover { background: var(--bg-subtle); }
+
+    /* Sección 1 (Superior): Editor / Creador de POI */
     .pe-section {
       padding: 12px 14px 10px;
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1px solid var(--border-light);
       flex-shrink: 0;
       display: flex;
       flex-direction: column;
@@ -137,7 +166,7 @@
     .pe-room-badge {
       font-size: 10px;
       font-weight: 800;
-      padding: 2px 8px;
+      padding: 3px 8px;
       border-radius: 99px;
       background: var(--primary-soft);
       color: var(--primary);
@@ -145,7 +174,11 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      max-width: 165px;
+      max-width: 175px;
+    }
+    .pe-room-badge.creating {
+      background: var(--success-soft);
+      color: #047857;
     }
 
     .pe-empty-hint {
@@ -154,7 +187,7 @@
       background: var(--bg-subtle);
       border: 1px dashed var(--border);
       border-radius: 9px;
-      padding: 6px 9px;
+      padding: 7px 9px;
       line-height: 1.3;
     }
 
@@ -185,7 +218,7 @@
       width: 100%;
       height: 34px;
       padding: 0 9px;
-      border: 1.5px solid var(--border);
+      border: 1.5px solid var(--border-light);
       border-radius: 9px;
       font-size: 12.5px;
       font-family: inherit;
@@ -198,6 +231,12 @@
     .pe-select:focus {
       border-color: var(--primary);
       background: var(--bg-card);
+    }
+
+    .pe-input:disabled,
+    .pe-select:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
     }
 
     .pe-input-mono {
@@ -215,13 +254,14 @@
       padding: 0 10px;
       border-radius: 9px;
       border: 1px solid var(--border);
-      background: var(--bg-subtle);
+      background: #ffffff;
       color: var(--text-main);
       font-size: 11px;
       font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
     }
+    .pe-btn-small:disabled { opacity: 0.5; cursor: not-allowed; }
 
     .pe-actions {
       display: flex;
@@ -243,9 +283,11 @@
     }
     .pe-btn:active { transform: scale(0.96); }
     .pe-btn-primary { background: var(--primary); color: #ffffff; }
+    .pe-btn-primary.create-mode { background: var(--success); }
     .pe-btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
-    .pe-btn-danger { background: #ffe4e6; color: var(--danger); flex: 0 0 auto; padding: 0 12px; }
+    .pe-btn-danger { background: var(--danger-soft); color: var(--danger); flex: 0 0 auto; padding: 0 12px; }
     .pe-btn-danger:disabled { opacity: 0.45; cursor: not-allowed; }
+    .pe-btn-cancel { background: var(--bg-subtle); color: var(--text-main); border: 1px solid var(--border); flex: 0 0 auto; padding: 0 12px; }
 
     /* Sección 2 (Inferior): Listado Permanente de POIs */
     .list-section {
@@ -255,7 +297,7 @@
       overflow: hidden;
       padding: 10px 14px 8px;
       gap: 7px;
-      background: var(--bg-card);
+      background: var(--bg-canvas);
     }
 
     .list-header {
@@ -293,12 +335,14 @@
       height: 32px;
       padding: 0 8px;
       border-radius: 8px;
-      border: 1.5px solid var(--border);
-      background: var(--bg-subtle);
+      border: 1.5px solid var(--border-light);
+      background: #ffffff;
       color: var(--text-main);
       font-size: 12px;
       outline: none;
     }
+    .list-select:focus,
+    .list-search:focus { border-color: var(--primary); }
 
     .list-search { flex: 1; min-width: 0; }
 
@@ -306,7 +350,7 @@
       height: 32px;
       padding: 0 10px;
       border-radius: 8px;
-      border: 1px solid var(--border);
+      border: 1px solid #bfdbfe;
       background: var(--primary-soft);
       color: var(--primary);
       font-size: 11px;
@@ -327,19 +371,21 @@
     }
 
     .poi-list-item {
-      background: var(--bg-subtle);
-      border: 1px solid var(--border);
+      background: #ffffff;
+      border: 1px solid var(--border-light);
       border-radius: 11px;
       padding: 8px 10px;
       display: flex;
       flex-direction: column;
       gap: 4px;
       cursor: pointer;
-      transition: transform 0.1s ease, border-color 0.15s ease;
+      transition: transform 0.1s ease, border-color 0.15s ease, box-shadow 0.15s ease;
     }
+    .poi-list-item:hover { border-color: var(--border); }
     .poi-list-item.selected {
       border-color: var(--primary);
       box-shadow: 0 0 0 2px var(--primary-soft);
+      background: #f8fbff;
     }
     .poi-list-item:active { transform: scale(0.985); }
 
@@ -367,7 +413,7 @@
       padding: 2px 6px;
       border-radius: 6px;
       flex-shrink: 0;
-      max-width: 120px;
+      max-width: 125px;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -404,7 +450,7 @@
       justify-content: center;
       flex-shrink: 0;
     }
-    .poi-btn-del { background: #ffe4e6; color: var(--danger); }
+    .poi-btn-del { background: var(--danger-soft); color: var(--danger); }
 
     /* Cabecera Flotante Derecha (sobre el mapa) */
     .header-dock {
@@ -479,7 +525,7 @@
       outline: none;
       appearance: none;
       -webkit-appearance: none;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
       background-repeat: no-repeat;
       background-position: right 9px center;
       cursor: pointer;
@@ -505,7 +551,7 @@
       width: 48px;
       height: 48px;
       border-radius: 50%;
-      background: var(--bg-card);
+      background: #ffffff;
       border: 1px solid var(--border);
       box-shadow: var(--shadow-xl);
       display: flex;
@@ -516,14 +562,15 @@
     }
 
     @media (max-width: 720px) {
-      .fab-gps-right { bottom: calc(58dvh + 10px); }
+      .fab-gps-right { bottom: calc(60dvh + 10px); }
     }
 
-    /* Modales (Configuración y Eliminar) */
+    /* Modales (Configuración, Importar y Eliminar) */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.55);
+      background: rgba(15, 23, 42, 0.38);
+      backdrop-filter: blur(2px);
       z-index: 2020;
       display: none;
       justify-content: center;
@@ -534,18 +581,20 @@
     .modal-panel {
       width: 100%;
       max-width: 520px;
-      background: var(--bg-card);
+      background: #ffffff;
       color: var(--text-main);
-      border-radius: 24px 24px 0 0;
-      padding: 16px 20px calc(var(--safe-bottom) + 18px);
-      box-shadow: 0 -10px 35px rgba(0, 0, 0, 0.3);
+      border-radius: 22px 22px 0 0;
+      padding: 18px 20px calc(var(--safe-bottom) + 18px);
+      box-shadow: 0 -10px 35px rgba(15, 23, 42, 0.18);
       display: flex;
       flex-direction: column;
       gap: 12px;
+      max-height: 90dvh;
+      overflow-y: auto;
     }
 
-    .modal-title { font-size: 17px; font-weight: 800; }
-    .modal-text { font-size: 13.5px; color: var(--text-muted); line-height: 1.45; }
+    .modal-title { font-size: 17px; font-weight: 800; color: var(--text-main); }
+    .modal-text { font-size: 13px; color: var(--text-muted); line-height: 1.45; }
     .cfg-field label {
       display: block;
       font-size: 11px;
@@ -554,15 +603,53 @@
       margin-bottom: 4px;
       text-transform: uppercase;
     }
-    .cfg-select {
+    .cfg-select,
+    .cfg-input {
       width: 100%;
-      padding: 11px;
+      padding: 10px 11px;
       border: 1.5px solid var(--border);
-      border-radius: 12px;
-      font-size: 14px;
+      border-radius: 10px;
+      font-size: 13.5px;
       background: var(--bg-subtle);
       color: var(--text-main);
+      outline: none;
     }
+    .cfg-select:focus,
+    .cfg-input:focus {
+      border-color: var(--primary);
+      background: #ffffff;
+    }
+    .cfg-file {
+      width: 100%;
+      padding: 10px;
+      border: 1.5px dashed var(--border);
+      border-radius: 10px;
+      background: var(--bg-canvas);
+      font-size: 12.5px;
+      color: var(--text-main);
+    }
+    .cfg-checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--text-main);
+      font-weight: 600;
+    }
+    .import-preview {
+      font-size: 12px;
+      color: #047857;
+      background: var(--success-soft);
+      border-radius: 9px;
+      padding: 8px 10px;
+      display: none;
+      line-height: 1.35;
+    }
+    .import-preview.error {
+      color: var(--danger);
+      background: var(--danger-soft);
+    }
+
     .modal-actions { display: flex; gap: 10px; }
     .modal-btn {
       flex: 1;
@@ -573,6 +660,8 @@
       font-weight: 800;
       cursor: pointer;
     }
+    .btn-primary { background: var(--primary); color: #ffffff; }
+    .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
     .btn-sec { background: var(--bg-subtle); color: var(--text-main); border: 1px solid var(--border); }
     .btn-danger { background: var(--danger); color: #ffffff; }
 
@@ -588,15 +677,15 @@
       pointer-events: none;
     }
     .toast-msg {
-      background: #0f172a;
-      color: #ffffff;
+      background: #ffffff;
+      color: var(--text-main);
       padding: 11px 16px;
       border-radius: 14px;
       font-size: 13px;
       font-weight: 700;
       text-align: center;
       box-shadow: var(--shadow-xl);
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      border: 1px solid var(--border);
       animation: toastAnim 2.8s ease forwards;
     }
     @keyframes toastAnim {
@@ -663,25 +752,42 @@
     }
   </style>
 </head>
-<body class="dark-ui">
+<body>
 
-  <!-- Columna Izquierda Permanente: Editor + Listado de POIs -->
+  <!-- Columna Izquierda Permanente: Acciones + Editor/Creador + Listado de POIs -->
   <aside class="left-sidebar" aria-label="Editor y Listado de POIs">
-    <!-- 1. Editor -->
+    <!-- Barra de acciones: Crear POI e Importar JSON -->
+    <div class="quick-bar">
+      <button type="button" id="newPoiBtn" class="qb-btn qb-btn-create">
+        <span>+ Nuevo POI</span>
+      </button>
+      <button type="button" id="openImportBtn" class="qb-btn qb-btn-import">
+        <span>↑ Importar JSON</span>
+      </button>
+    </div>
+
+    <!-- 1. Editor / Creador -->
     <section class="pe-section">
       <div class="pe-header">
-        <span class="pe-title">Editar POI</span>
+        <span id="peTitle" class="pe-title">Editar POI</span>
         <span id="peRoomBadge" class="pe-room-badge">Sin selección</span>
       </div>
 
       <div id="peEmptyHint" class="pe-empty-hint">
-        Selecciona un POI en el mapa o en la lista inferior para editar sus datos.
+        Selecciona un POI en el mapa o la lista para editarlo, o pulsa <strong>+ Nuevo POI</strong>.
       </div>
 
       <form id="peForm" class="pe-form">
+        <!-- Selector/input de Room (visible en modo creación) -->
+        <div id="peRoomField" class="pe-field" style="display:none;">
+          <label for="peRoomInput">ROOM DESTINO (existente o nuevo)</label>
+          <input type="text" id="peRoomInput" class="pe-input" list="roomSuggestions" placeholder="ej: hacia-puerto-montt">
+          <datalist id="roomSuggestions"></datalist>
+        </div>
+
         <div class="pe-field">
           <label for="peLugar">LUGAR</label>
-          <input type="text" id="peLugar" class="pe-input" placeholder="Selecciona un POI..." disabled required>
+          <input type="text" id="peLugar" class="pe-input" placeholder="Nombre de la parada..." disabled required>
         </div>
 
         <div class="pe-row">
@@ -720,6 +826,7 @@
         </div>
 
         <div class="pe-actions">
+          <button type="button" id="peCancelCreateBtn" class="pe-btn pe-btn-cancel" style="display:none;">Cancelar</button>
           <button type="button" id="peDeleteBtn" class="pe-btn pe-btn-danger" disabled>Eliminar</button>
           <button type="submit" id="peSaveBtn" class="pe-btn pe-btn-primary" disabled>Guardar Cambios</button>
         </div>
@@ -811,6 +918,46 @@
     </svg>
   </button>
 
+  <!-- Modal Importar JSON -->
+  <div id="importSheet" class="modal-backdrop">
+    <div class="modal-panel">
+      <h2 class="modal-title">Importar POIs desde JSON</h2>
+      <p class="modal-text">
+        Permite JSON multi-room (<code>{ "room": { "paradas": { ... } } }</code>), lista de POIs (<code>[ ... ]</code>) u objeto plano de paradas. Los POIs se crearán en cualquier room indicado o elegido abajo.
+      </p>
+
+      <div class="cfg-field">
+        <label for="importFileInput">Archivo JSON</label>
+        <input type="file" id="importFileInput" class="cfg-file" accept=".json,application/json">
+      </div>
+
+      <div class="cfg-field">
+        <label for="importRoomMode">Destino de los POIs</label>
+        <select id="importRoomMode" class="cfg-select">
+          <option value="AUTO">Respetar el room del JSON (fallback: room indicado abajo)</option>
+          <option value="FORCE">Importar TODOS los POIs en el room indicado abajo</option>
+        </select>
+      </div>
+
+      <div class="cfg-field">
+        <label for="importRoomTarget">Room destino (existente o nuevo)</label>
+        <input type="text" id="importRoomTarget" class="cfg-input" list="roomSuggestions" placeholder="ej: hacia-puerto-montt o ruta-nueva">
+      </div>
+
+      <label class="cfg-checkbox-row">
+        <input type="checkbox" id="importOverwriteCheck" checked>
+        <span>Sobrescribir si el ID del POI ya existe en ese room</span>
+      </label>
+
+      <div id="importPreview" class="import-preview"></div>
+
+      <div class="modal-actions">
+        <button type="button" id="cancelImportBtn" class="modal-btn btn-sec">Cancelar</button>
+        <button type="button" id="confirmImportBtn" class="modal-btn btn-primary" disabled>Importar POIs</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal Configuración -->
   <div id="settingsSheet" class="modal-backdrop">
     <div class="modal-panel">
@@ -854,7 +1001,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getDatabase, ref, onValue, get, set, remove } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
+    import { getDatabase, ref, onValue, set, remove, update } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
 
     // =========================================================================
     // CONFIGURACIÓN FIREBASE (mapas-90c5f) - SDK 11.6.1 estable
@@ -880,49 +1027,41 @@
     const MAP_LAYERS_CONFIG = {
       google_hybrid: {
         name: 'Google Satélite + Roads',
-        dark: true,
         url: 'https://{s}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}',
         options: { maxZoom: 20, subdomains: ['mt0', 'mt1', 'mt2', 'mt3'], attribution: '&copy; Google Maps' }
       },
       google_streets: {
         name: 'Google Maps Roads',
-        dark: false,
         url: 'https://{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}',
         options: { maxZoom: 20, subdomains: ['mt0', 'mt1', 'mt2', 'mt3'], attribution: '&copy; Google Maps' }
       },
       google_sat: {
         name: 'Google Satélite Puro',
-        dark: true,
         url: 'https://{s}.google.com/vt/lyrs=s&x={x}&y={y}&z={z}',
         options: { maxZoom: 20, subdomains: ['mt0', 'mt1', 'mt2', 'mt3'], attribution: '&copy; Google Maps' }
       },
       osm: {
         name: 'OpenStreetMap',
-        dark: false,
         url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
         options: { maxZoom: 19, attribution: '&copy; OpenStreetMap' }
       },
       esri_sat: {
         name: 'Esri Satélite',
-        dark: true,
         url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
         options: { maxZoom: 19, attribution: '&copy; Esri' }
       },
       carto_voyager: {
         name: 'Carto Voyager',
-        dark: false,
         url: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
         options: { maxZoom: 20, subdomains: 'abcd', attribution: '&copy; OSM &copy; CARTO' }
       },
       carto_dark: {
         name: 'Carto Nocturno',
-        dark: true,
         url: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
         options: { maxZoom: 20, subdomains: 'abcd', attribution: '&copy; OSM &copy; CARTO' }
       },
       opentopo: {
         name: 'OpenTopoMap',
-        dark: false,
         url: 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',
         options: { maxZoom: 17, attribution: '&copy; OpenTopoMap' }
       }
@@ -963,7 +1102,9 @@
     let sortByDistance = Boolean(savedPrefs.sortByDistance);
     let allRoomsData = {};
     let selectedRef = null;
+    let isCreateMode = false;
     let deleteTarget = null;
+    let parsedImportRaw = null;
     let map = null;
     let currentTileLayer = null;
     let markersLayer = null;
@@ -974,6 +1115,19 @@
 
     function getRoomDisplayName(code) {
       return PRESET_ROOMS[code] || code;
+    }
+
+    function sanitizeFirebaseKey(raw) {
+      return String(raw || '')
+        .trim()
+        .toLowerCase()
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9_-]+/g, '-')
+        .replace(/^-+|-+$/g, '');
+    }
+
+    function generatePoiId() {
+      return `poi-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
     }
 
     function savePrefs() {
@@ -1009,6 +1163,17 @@
       return { lat, lng };
     }
 
+    function extractCoordsFromObj(obj) {
+      if (!obj || typeof obj !== 'object') return null;
+      const lat = Number(obj.lat);
+      const lng = Number(obj.lng);
+      if (!Number.isNaN(lat) && !Number.isNaN(lng) && lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180) {
+        return { lat, lng };
+      }
+      if (obj.gps) return parseGpsString(obj.gps);
+      return null;
+    }
+
     function calcDistanceKm(lat1, lon1, lat2, lon2) {
       const R = 6371;
       const dLat = (lat2 - lat1) * Math.PI / 180;
@@ -1030,6 +1195,11 @@
       const dot = document.getElementById('syncDot');
       dot.className = 'dot' + (status === 'ok' ? ' ok' : status === 'err' ? ' err' : '');
       document.getElementById('syncLabel').textContent = text;
+    }
+
+    function getAllRoomKeys() {
+      const keys = new Set([...Object.keys(PRESET_ROOMS), ...Object.keys(allRoomsData)]);
+      return Array.from(keys).sort();
     }
 
     function getAllPoisFlat() {
@@ -1084,27 +1254,84 @@
 
     function updateRoomFilterOptions() {
       const sel = document.getElementById('roomFilter');
+      const datalist = document.getElementById('roomSuggestions');
       const prev = sel.value || 'TODOS';
-      const roomKeys = Object.keys(allRoomsData).sort();
+      const roomKeys = getAllRoomKeys();
 
-      sel.innerHTML = `<option value="TODOS">Todos los rooms (${roomKeys.length})</option>`;
+      sel.innerHTML = `<option value="TODOS">Todos los rooms (${Object.keys(allRoomsData).length})</option>`;
+      datalist.innerHTML = '';
+
       roomKeys.forEach(rk => {
-        const opt = document.createElement('option');
-        opt.value = rk;
-        opt.textContent = getRoomDisplayName(rk);
-        sel.appendChild(opt);
+        if (allRoomsData[rk]) {
+          const opt = document.createElement('option');
+          opt.value = rk;
+          opt.textContent = getRoomDisplayName(rk);
+          sel.appendChild(opt);
+        }
+        const dlOpt = document.createElement('option');
+        dlOpt.value = rk;
+        datalist.appendChild(dlOpt);
       });
-      sel.value = roomKeys.includes(prev) ? prev : 'TODOS';
+
+      sel.value = (prev === 'TODOS' || allRoomsData[prev]) ? prev : 'TODOS';
     }
 
-    // Editor
+    // Editor / Creador
     function setEditorEnabled(enabled) {
       ['peLugar', 'peTipo', 'peKm', 'peSentido', 'peGps', 'peUseMyGpsBtn', 'peSaveBtn', 'peDeleteBtn']
         .forEach(id => { document.getElementById(id).disabled = !enabled; });
       document.getElementById('peEmptyHint').style.display = enabled ? 'none' : 'block';
     }
 
+    function enterCreateMode() {
+      isCreateMode = true;
+      selectedRef = null;
+
+      document.getElementById('peTitle').textContent = 'Crear Nuevo POI';
+      const badge = document.getElementById('peRoomBadge');
+      badge.textContent = 'Nuevo registro';
+      badge.classList.add('creating');
+
+      document.getElementById('peRoomField').style.display = 'block';
+      const currentRoomFilter = document.getElementById('roomFilter').value;
+      document.getElementById('peRoomInput').value =
+        currentRoomFilter !== 'TODOS' ? currentRoomFilter : 'hacia-puerto-montt';
+
+      document.getElementById('peLugar').value = '';
+      document.getElementById('peTipo').value = 'Área de descanso';
+      document.getElementById('peKm').value = 0;
+      document.getElementById('peSentido').value = 'Norte-Sur';
+
+      const defaultPos = currentPos || (map ? map.getCenter() : FALLBACK_COORDS);
+      document.getElementById('peGps').value = `${Number(defaultPos.lat).toFixed(6)}, ${Number(defaultPos.lng).toFixed(6)}`;
+
+      setEditorEnabled(true);
+      document.getElementById('peDeleteBtn').style.display = 'none';
+      document.getElementById('peCancelCreateBtn').style.display = 'inline-flex';
+
+      const saveBtn = document.getElementById('peSaveBtn');
+      saveBtn.textContent = 'Crear POI';
+      saveBtn.classList.add('create-mode');
+
+      refreshUI();
+      document.getElementById('peLugar').focus();
+    }
+
+    function exitCreateMode() {
+      isCreateMode = false;
+      document.getElementById('peTitle').textContent = 'Editar POI';
+      document.getElementById('peRoomBadge').classList.remove('creating');
+      document.getElementById('peRoomField').style.display = 'none';
+      document.getElementById('peDeleteBtn').style.display = 'inline-flex';
+      document.getElementById('peCancelCreateBtn').style.display = 'none';
+
+      const saveBtn = document.getElementById('peSaveBtn');
+      saveBtn.textContent = 'Guardar Cambios';
+      saveBtn.classList.remove('create-mode');
+    }
+
     function loadPoiIntoEditor(poi, zoomMax = true) {
+      exitCreateMode();
       if (!poi) {
         selectedRef = null;
         document.getElementById('peRoomBadge').textContent = 'Sin selección';
@@ -1135,9 +1362,6 @@
       activeMapKey = layerKey;
       savePrefs();
 
-      document.body.classList.toggle('dark-ui', Boolean(cfg.dark));
-      document.getElementById('themeColorMeta').setAttribute('content', cfg.dark ? '#0f172a' : '#2563eb');
-
       if (currentTileLayer) map.removeLayer(currentTileLayer);
       currentTileLayer = L.tileLayer(cfg.url, cfg.options).addTo(map);
       if (cfg.options.maxZoom) map.setMaxZoom(cfg.options.maxZoom);
@@ -1152,6 +1376,15 @@
 
       setMapBaseLayer(activeMapKey);
       markersLayer = L.layerGroup().addTo(map);
+
+      // Si está en modo creación, tocar el mapa actualiza las coordenadas GPS del formulario
+      map.on('click', (e) => {
+        if (!isCreateMode) return;
+        document.getElementById('peGps').value = `${e.latlng.lat.toFixed(6)}, ${e.latlng.lng.toFixed(6)}`;
+        haptic(8);
+        showToast('Coordenadas copiadas desde el mapa.');
+      });
+
       setTimeout(() => map.invalidateSize(), 150);
     }
 
@@ -1232,7 +1465,99 @@
     }
 
     // =========================================================================
-    // FIREBASE: CONEXIÓN A TODOS LOS ROOMS (CON RESPALDO POR ROOM SI /rooms ESTÁ RESTRINGIDO)
+    // IMPORTACIÓN JSON MULTI-ROOM
+    // =========================================================================
+    function buildImportEntries(raw, mode, fallbackRoomRaw) {
+      const fallbackRoom = sanitizeFirebaseKey(fallbackRoomRaw);
+      const entries = [];
+
+      const pushNormalized = (roomKeyRaw, poiIdRaw, obj) => {
+        const coords = extractCoordsFromObj(obj);
+        if (!coords) return;
+
+        const targetRoom = sanitizeFirebaseKey(
+          mode === 'FORCE'
+            ? fallbackRoom
+            : (roomKeyRaw || obj._roomId || obj.room || obj.roomId || fallbackRoom)
+        );
+        if (!targetRoom) return;
+
+        const poiId = sanitizeFirebaseKey(poiIdRaw || obj.id || generatePoiId()) || generatePoiId();
+        entries.push({
+          roomId: targetRoom,
+          poiId,
+          data: {
+            id: poiId,
+            lugar: String(obj.lugar || obj.nombre || obj.name || poiId).trim(),
+            tipoParada: String(obj.tipoParada || obj.tipo || 'Otro').trim(),
+            km: obj.km === undefined || obj.km === null || obj.km === '' ? 0 : Number(obj.km) || 0,
+            lat: coords.lat,
+            lng: coords.lng,
+            gps: `${coords.lat}, ${coords.lng}`,
+            sentido: obj.sentido === 'Sur-Norte' ? 'Sur-Norte' : 'Norte-Sur',
+            updatedAt: new Date().toISOString()
+          }
+        });
+      };
+
+      if (Array.isArray(raw)) {
+        raw.forEach(item => pushNormalized(null, item?.id, item));
+      } else if (raw && typeof raw === 'object') {
+        const keys = Object.keys(raw);
+        const looksLikeMultiRoom = keys.some(k => raw[k] && typeof raw[k] === 'object' && raw[k].paradas && typeof raw[k].paradas === 'object');
+        const looksLikeSingleRoom = raw.paradas && typeof raw.paradas === 'object';
+
+        if (looksLikeMultiRoom) {
+          Object.entries(raw).forEach(([roomId, roomObj]) => {
+            const paradas = roomObj?.paradas || {};
+            Object.entries(paradas).forEach(([poiId, p]) => pushNormalized(roomId, poiId, p));
+          });
+        } else if (looksLikeSingleRoom) {
+          Object.entries(raw.paradas).forEach(([poiId, p]) => pushNormalized(null, poiId, p));
+        } else {
+          Object.entries(raw).forEach(([poiId, p]) => {
+            if (p && typeof p === 'object') pushNormalized(null, poiId, p);
+          });
+        }
+      }
+
+      return entries;
+    }
+
+    function updateImportPreview() {
+      const preview = document.getElementById('importPreview');
+      const confirmBtn = document.getElementById('confirmImportBtn');
+
+      if (!parsedImportRaw) {
+        preview.style.display = 'none';
+        confirmBtn.disabled = true;
+        return;
+      }
+
+      const mode = document.getElementById('importRoomMode').value;
+      const target = document.getElementById('importRoomTarget').value;
+      const entries = buildImportEntries(parsedImportRaw, mode, target);
+
+      if (entries.length === 0) {
+        preview.className = 'import-preview error';
+        preview.textContent = 'No se encontraron POIs válidos con coordenadas (lat/lng o gps) y room destino.';
+        preview.style.display = 'block';
+        confirmBtn.disabled = true;
+        return;
+      }
+
+      const roomsMap = {};
+      entries.forEach(e => { roomsMap[e.roomId] = (roomsMap[e.roomId] || 0) + 1; });
+      const summary = Object.entries(roomsMap).map(([r, c]) => `${r} (${c})`).join(', ');
+
+      preview.className = 'import-preview';
+      preview.textContent = `Listo para importar ${entries.length} POI(s) en: ${summary}`;
+      preview.style.display = 'block';
+      confirmBtn.disabled = false;
+    }
+
+    // =========================================================================
+    // FIREBASE: CONEXIÓN A TODOS LOS ROOMS
     // =========================================================================
     function applyRoomsSnapshot(data) {
       allRoomsData = data || {};
@@ -1351,7 +1676,18 @@
       document.getElementById('deleteSheet').classList.add('open');
     }
 
-    // Eventos
+    // Eventos UI
+    document.getElementById('newPoiBtn').addEventListener('click', () => {
+      haptic(15);
+      enterCreateMode();
+    });
+
+    document.getElementById('peCancelCreateBtn').addEventListener('click', () => {
+      haptic(10);
+      loadPoiIntoEditor(null, false);
+      refreshUI();
+    });
+
     document.getElementById('roomFilter').addEventListener('change', () => { haptic(10); refreshUI(); });
     document.getElementById('tipoFilter').addEventListener('change', () => { haptic(10); refreshUI(); });
     document.getElementById('sentidoFilter').addEventListener('change', () => { haptic(10); refreshUI(); });
@@ -1381,9 +1717,9 @@
       showToast('Coordenadas GPS copiadas al editor.');
     });
 
+    // Guardar (Editar o Crear)
     document.getElementById('peForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      if (!selectedRef) return;
 
       const lugar = document.getElementById('peLugar').value.trim();
       const tipoParada = document.getElementById('peTipo').value;
@@ -1393,6 +1729,38 @@
 
       if (!lugar) return showToast('El campo LUGAR es obligatorio.');
       if (!coords) return showToast('Formato GPS inválido. Use: lat, lng');
+
+      if (isCreateMode) {
+        const roomId = sanitizeFirebaseKey(document.getElementById('peRoomInput').value);
+        if (!roomId) return showToast('Indica un ROOM destino válido.');
+
+        const newId = sanitizeFirebaseKey(`${lugar}-${kmRaw || 0}`) || generatePoiId();
+        const uniqueId = allRoomsData[roomId]?.paradas?.[newId] ? `${newId}-${Date.now().toString(36)}` : newId;
+
+        const payload = {
+          id: uniqueId,
+          lugar,
+          tipoParada,
+          km: kmRaw === '' ? 0 : Number(kmRaw),
+          lat: coords.lat,
+          lng: coords.lng,
+          gps: `${coords.lat}, ${coords.lng}`,
+          sentido,
+          updatedAt: new Date().toISOString()
+        };
+
+        try {
+          await set(ref(db, `rooms/${roomId}/paradas/${uniqueId}`), payload);
+          haptic(20);
+          showToast(`POI creado en "${getRoomDisplayName(roomId)}".`);
+          loadPoiIntoEditor({ ...payload, _roomId: roomId }, true);
+        } catch (err) {
+          showToast(`Error al crear: ${err.code || 'sin conexión'}`);
+        }
+        return;
+      }
+
+      if (!selectedRef) return;
 
       const existing = allRoomsData[selectedRef.roomId]?.paradas?.[selectedRef.poiId] || {};
       const updated = {
@@ -1418,6 +1786,7 @@
       }
     });
 
+    // Eliminar
     document.getElementById('peDeleteBtn').addEventListener('click', () => {
       if (!selectedRef) return;
       const existing = allRoomsData[selectedRef.roomId]?.paradas?.[selectedRef.poiId];
@@ -1444,6 +1813,99 @@
       document.getElementById('deleteSheet').classList.remove('open');
     });
 
+    // Modal Importar JSON
+    document.getElementById('openImportBtn').addEventListener('click', () => {
+      parsedImportRaw = null;
+      document.getElementById('importFileInput').value = '';
+      document.getElementById('importPreview').style.display = 'none';
+      document.getElementById('confirmImportBtn').disabled = true;
+      const fRoom = document.getElementById('roomFilter').value;
+      document.getElementById('importRoomTarget').value = fRoom !== 'TODOS' ? fRoom : '';
+      document.getElementById('importSheet').classList.add('open');
+    });
+
+    document.getElementById('cancelImportBtn').addEventListener('click', () => {
+      document.getElementById('importSheet').classList.remove('open');
+    });
+
+    document.getElementById('importFileInput').addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) {
+        parsedImportRaw = null;
+        updateImportPreview();
+        return;
+      }
+      try {
+        const text = await file.text();
+        parsedImportRaw = JSON.parse(text);
+        updateImportPreview();
+      } catch {
+        parsedImportRaw = null;
+        const preview = document.getElementById('importPreview');
+        preview.className = 'import-preview error';
+        preview.textContent = 'El archivo no contiene un JSON válido.';
+        preview.style.display = 'block';
+        document.getElementById('confirmImportBtn').disabled = true;
+      }
+    });
+
+    document.getElementById('importRoomMode').addEventListener('change', updateImportPreview);
+    document.getElementById('importRoomTarget').addEventListener('input', updateImportPreview);
+
+    document.getElementById('confirmImportBtn').addEventListener('click', async () => {
+      if (!parsedImportRaw) return;
+
+      const mode = document.getElementById('importRoomMode').value;
+      const target = document.getElementById('importRoomTarget').value;
+      const overwrite = document.getElementById('importOverwriteCheck').checked;
+      const entries = buildImportEntries(parsedImportRaw, mode, target);
+
+      if (entries.length === 0) return;
+
+      const updates = {};
+      let createdCount = 0;
+
+      entries.forEach(({ roomId, poiId, data }) => {
+        const exists = Boolean(allRoomsData[roomId]?.paradas?.[poiId]);
+        if (exists && !overwrite) return;
+        updates[`rooms/${roomId}/paradas/${poiId}`] = data;
+        createdCount++;
+      });
+
+      if (createdCount === 0) {
+        showToast('No hay POIs nuevos para importar.');
+        return;
+      }
+
+      try {
+        await update(ref(db), updates);
+        haptic(25);
+        showToast(`Importación exitosa: ${createdCount} POI(s).`);
+        document.getElementById('importSheet').classList.remove('open');
+      } catch (err) {
+        // Respaldo por room si la escritura en raíz está restringida
+        try {
+          const byRoom = {};
+          Object.entries(updates).forEach(([path, val]) => {
+            const parts = path.split('/');
+            const rId = parts[1];
+            const pId = parts[3];
+            byRoom[rId] = byRoom[rId] || {};
+            byRoom[rId][pId] = val;
+          });
+          await Promise.all(
+            Object.entries(byRoom).map(([rId, obj]) => update(ref(db, `rooms/${rId}/paradas`), obj))
+          );
+          haptic(25);
+          showToast(`Importación exitosa: ${createdCount} POI(s).`);
+          document.getElementById('importSheet').classList.remove('open');
+        } catch (err2) {
+          showToast(`Error al importar: ${err2.code || err.code || 'sin conexión'}`);
+        }
+      }
+    });
+
+    // Configuración
     const mapLayerSelect = document.getElementById('mapLayerSelect');
     document.getElementById('settingsBtn').addEventListener('click', () => {
       mapLayerSelect.value = activeMapKey;
